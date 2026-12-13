@@ -64,11 +64,6 @@ body {
   box-shadow: 0 0 14px rgba(251, 146, 60, 0.55);
 }
 
-.mascot-token.is-dq {
-  opacity: 0.3;
-  filter: grayscale(100%);
-}
-
 .status-pill {
   display: inline-flex;
   align-items: center;
