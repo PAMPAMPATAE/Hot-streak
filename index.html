@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOT STREAK! — Chaotic Mascot Racing & Betting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --turf-dark: #06281e;
+      --turf-mid: #0b3d2e;
+      --ticket-cream: #fdf6e3;
+      --gold-accent: #fbbf24;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--turf-dark);
+      color: #f8fafc;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 60%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 40px, transparent 40px, transparent 80px);
+    }
+    .font-arcade {
+      font-family: 'Bungee', cursive;
+      letter-spacing: 0.03em;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+
+    /* Ticket perforation effect */
+    .betting-ticket {
+      background: linear-gradient(145deg, #fffdf7 0%, #f5ebd1 100%);
+      color: #1e293b;
+      border: 2px dashed #cbd5e1;
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+    .betting-ticket:hover:not(:disabled) {
+      transform: translateY(-4px) rotate(-0.5deg);
+      box-shadow: 0 14px 28px -4px rgba(0, 0, 0, 0.55);
+    }
+    .betting-ticket.risk-mode {
+      background: linear-gradient(145deg, #2a0a12 0%, #450a1a 100%);
+      color: #ffe4e6;
+      border: 2px dashed #f43f5e;
+    }
+
+    /* Mascot token smooth transitions */
+    .mascot-token {
+      transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1), top 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s ease;
+    }
+    @keyframes bounceSprint {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+    .mascot-running {
+      animation: bounceSprint 0.55s infinite ease-in-out;
+    }
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-6deg); }
+      75% { transform: translateX(6px) rotate(6deg); }
+    }
+    .shake-card {
+      animation: shakeHit 0.35s ease-in-out;
+    }
+    .star-tile {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0.06) 70%);
+    }
+    .checkered-finish {
+      background-image:
+        linear-gradient(45deg, #ffffff 25%, transparent 25%),
+        linear-gradient(-45deg, #ffffff 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ffffff 75%),
+        linear-gradient(-45deg, transparent 75%, #ffffff 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #111827;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP STADIUM HEADER -->
+  <header class="sticky top-0 z-40 bg-emerald-950/90 backdrop-blur-md border-b border-emerald-700/50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">🌭</span>
+        <div>
+          <h1 class="font-arcade text-xl sm:text-2xl text-amber-400 leading-none tracking-wider drop-shadow">
+            HOT STREAK!
+          </h1>
+          <p class="text-[11px] text-emerald-300/80 font-semibold tracking-wide uppercase">
+            Mascot Mayhem & Stadium Betting
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Pills & Utility Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="modeBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900 border border-emerald-600/60 text-emerald-200 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="modeBadgeText">Single Device</span>
+        </div>
+
+        <button id="soundToggleBtn" onclick="window.toggleSound()" class="p-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-bold text-emerald-100 transition" title="Toggle Arcade Sound Effects">
+          🔊 SFX: ON
+        </button>
+
+        <button onclick="window.openRulesModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-extrabold transition">
+          📜 Rules
+        </button>
+
+        <button onclick="window.openDeployModal()" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 text-xs font-extrabold transition">
+          🚀 GitHub & Firebase Setup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FIREBASE STATUS BANNER (Shown if Firebase Online fails due to Rules/Auth) -->
+  <div id="firebaseAlertBanner" class="hidden bg-rose-950/95 border-b border-rose-500/60 px-4 py-2.5 text-xs text-rose-100">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <strong class="text-rose-300">⚠️ Firebase Connection Notice:</strong>
+        <span id="firebaseAlertMsg">Could not connect to Firestore. Make sure Anonymous Auth and Firestore Database are enabled in your Firebase Console.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="window.openDeployModal()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold text-white">Fix Instructions</button>
+        <button onclick="document.getElementById('firebaseAlertBanner').classList.add('hidden')" class="px-2 py-1 text-rose-300 hover:text-white">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== VIEW 1: LANDING / LOBBY ==================== -->
+    <section id="lobbyView" class="max-w-4xl mx-auto space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-950 to-slate-950 border border-emerald-600/40 p-6 sm:p-8 shadow-2xl">
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 text-center md:text-left">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+              3-Race Stadium Championship
+            </span>
+            <h2 class="font-arcade text-3xl sm:text-5xl text-white leading-tight">
+              BET BIG ON <span class="text-amber-400">CHAOS!</span>
+            </h2>
+            <p class="text-sm sm:text-base text-emerald-100/85 max-w-xl leading-relaxed">
+              Four unhinged mascots sprint, trip, turn backwards, and wipe each other out! Read the public deck, draft Safe or Risk betting slips, slip a secret sabotage card into the deck, and watch the stadium erupt.
+            </p>
+          </div>
+          <!-- Mascot Showcase -->
+          <div class="grid grid-cols-2 gap-2.5 shrink-0">
+            <div class="bg-red-950/80 border border-red-500/40 rounded-2xl p-3 text-center w-28">
+              <div class="text-3xl mb-1">🌭</div>
+              <div class="font-arcade text-xs text-red-300">HURLEY</div>
+              <div class="text-[10px] text-red-200/70">Lane 1</div>
+            </div>
+            <div class="bg-amber-950/80 border border-amber-500/40 rounded-2xl p-3 text-center w-28">
+              <div class="text-3xl mb-1">🐻</div>
+              <div class="font-arcade text-xs text-amber-300">GOBBLER</div>
+              <div class="text-[10px] text-amber-200/70">Lane 2</div>
+            </div>
+            <div class="bg-sky-950/80 border border-sky-500/40 rounded-2xl p-3 text-center w-28">
+              <div class="text-3xl mb-1">🐟</div>
+              <div class="font-arcade text-xs text-sky-300">DANGLE</div>
+              <div class="text-[10px] text-sky-200/70">Lane 3</div>
+            </div>
+            <div class="bg-purple-950/80 border border-purple-500/40 rounded-2xl p-3 text-center w-28">
+              <div class="text-3xl mb-1">👑</div>
+              <div class="font-arcade text-xs text-purple-300">MUM</div>
+              <div class="text-[10px] text-purple-200/70">Lane 4</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Selection Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- OPTION A: INSTANT LOCAL / VS BOTS -->
+        <div class="rounded-3xl bg-emerald-950/80 border border-emerald-600/40 p-6 flex flex-col justify-between shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold uppercase">Instant Play</span>
+              <span class="text-2xl">🤖</span>
+            </div>
+            <h3 class="font-arcade text-xl text-white">Solo vs AI Bots / Pass & Play</h3>
+            <p class="text-xs sm:text-sm text-emerald-200/80">
+              Works immediately offline or online with zero setup! Play against smart AI stadium gamblers or pass the device with friends.
+            </p>
+
+            <div class="space-y-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold uppercase text-emerald-300 mb-1">Your Name</label>
+                <input id="localPlayerName" type="text" value="You" maxlength="16" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-900/70 border border-emerald-600/50 text-white font-semibold text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-emerald-300 mb-1">AI Opponents</label>
+                <select id="botCountSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-900/70 border border-emerald-600/50 text-white font-semibold text-sm focus:outline-none focus:border-amber-400">
+                  <option value="2">2 AI Bots (3 Players Total)</option>
+                  <option value="3" selected>3 AI Bots (4 Players Total)</option>
+                  <option value="4">4 AI Bots (5 Players Total)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="window.startLocalGame()" class="mt-6 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-arcade text-base shadow-lg shadow-amber-500/20 transition transform active:scale-98">
+            🏁 START INSTANT RACE
+          </button>
+        </div>
+
+        <!-- OPTION B: FIREBASE ONLINE MULTIPLAYER -->
+        <div class="rounded-3xl bg-slate-900/90 border border-sky-500/40 p-6 flex flex-col justify-between shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold uppercase">Firebase Cloud Sync</span>
+              <span class="text-2xl">🌐</span>
+            </div>
+            <h3 class="font-arcade text-xl text-white">Online Room (GitHub + Firebase)</h3>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Connected to <span class="font-mono-code text-sky-300">hot-streak-ac729</span>. Create a room and share the 5-letter code with friends on their phones or laptops!
+            </p>
+
+            <div class="space-y-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold uppercase text-sky-300 mb-1">Your Display Name</label>
+                <input id="onlinePlayerName" type="text" placeholder="e.g. LuckyLou" maxlength="16" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-semibold text-sm focus:outline-none focus:border-sky-400" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button onclick="window.createOnlineRoom()" class="py-3 px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-arcade text-sm shadow-lg transition">
+                  + CREATE ROOM
+                </button>
+                <div class="flex gap-1.5">
+                  <input id="joinRoomCodeInput" type="text" placeholder="CODE" maxlength="6" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-center font-mono-code uppercase font-extrabold text-amber-300 text-sm focus:outline-none focus:border-amber-400" />
+                  <button onclick="window.joinOnlineRoom()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade text-xs transition shrink-0">
+                    JOIN
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+            <span id="firebaseAuthStatus">Initializing Firebase SDK...</span>
+            <button onclick="window.openDeployModal()" class="text-sky-400 hover:underline font-semibold">View Config & Rules →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ONLINE WAITING ROOM ==================== -->
+    <section id="waitingRoomView" class="hidden max-w-2xl mx-auto">
+      <div class="rounded-3xl bg-slate-900/95 border border-sky-500/40 p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-sky-400">Online Stadium Lobby</span>
+            <h2 class="font-arcade text-2xl sm:text-3xl text-white mt-0.5">
+              ROOM: <span id="displayRoomCode" class="text-amber-400 font-mono-code">-----</span>
+            </h2>
+          </div>
+          <button onclick="window.copyRoomCode()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-amber-300 transition">
+            📋 Copy Code
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase text-slate-400 mb-3">Connected Players (<span id="waitingPlayerCount">0</span>/6)</h3>
+          <div id="waitingPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div id="hostWaitingControls" class="hidden pt-2 space-y-3">
+          <div class="flex items-center justify-between bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-xs font-bold text-slate-300">Fill empty seats with AI Bots?</span>
+            <input id="onlineFillBotsCheckbox" type="checkbox" checked class="w-5 h-5 accent-amber-400 rounded cursor-pointer" />
+          </div>
+          <button onclick="window.hostStartOnlineGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-arcade text-lg shadow-xl transition">
+            🚦 START RACE 1 OF 3
+          </button>
+        </div>
+
+        <div id="guestWaitingMessage" class="hidden text-center py-4 text-sm text-sky-300 font-semibold animate-pulse">
+          Waiting for the Room Host to start Race 1...
+        </div>
+
+        <div class="text-center">
+          <button onclick="window.leaveToLobby()" class="text-xs text-slate-400 hover:text-rose-400 font-semibold">← Leave Room</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ACTIVE GAME BOARD ==================== -->
+    <section id="gameBoardView" class="hidden space-y-4">
+
+      <!-- TOP SCOREBOARD & RACE BANNER -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Race & Phase Indicator -->
+        <div class="lg:col-span-4 rounded-2xl bg-emerald-950/90 border border-emerald-600/40 p-3.5 flex items-center justify-between shadow-lg">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="raceNumberBadge" class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-arcade text-xs">RACE 1 / 3</span>
+              <span id="deckCounterBadge" class="px-2 py-0.5 rounded-lg bg-emerald-900 text-emerald-300 font-mono-code text-xs font-bold">Deck: 15</span>
+            </div>
+            <h2 id="phaseTitleText" class="font-arcade text-lg sm:text-xl text-white mt-1">PHASE 1: BETTING DRAFT</h2>
+          </div>
+          <div id="turnTimerOrCue" class="text-right">
+            <span id="phaseActionHint" class="inline-block px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+              Your Pick!
+            </span>
+          </div>
+        </div>
+
+        <!-- Players Bankroll & Ticket Strip -->
+        <div id="playersScoreboard" class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- ACTIVE SIDE BET & TRACK SECTION -->
+      <div class="rounded-3xl bg-emerald-950/95 border-2 border-emerald-700/60 p-3.5 sm:p-5 shadow-2xl space-y-3">
+        <!-- Side Bet Ticker Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-amber-400/40 rounded-2xl px-4 py-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 font-arcade text-xs shrink-0">🎯 SIDE BET</span>
+            <p id="activeSideBetText" class="text-xs sm:text-sm font-bold text-white">
+              Will at least 2 mascots fall down during this race?
+            </p>
+          </div>
+          <div id="sideBetLiveStatus" class="text-xs font-mono-code font-bold text-emerald-300 bg-emerald-950 px-3 py-1 rounded-lg border border-emerald-700/50">
+            Fallen so far: 0
+          </div>
+        </div>
+
+        <!-- THE RACETRACK (Responsive Horizontal Scroll on narrow phones, full grid on tablet/desktop) -->
+        <div class="overflow-x-auto pb-2">
+          <div id="racetrackContainer" class="min-w-[740px] relative rounded-2xl bg-emerald-900/60 border border-emerald-600/40 p-2 select-none">
+            <!-- Track Grid & Mascots rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Track Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-200/80 px-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>⭐ <strong>Star Space:</strong> Star cards warp here</span>
+            <span>😵 <strong>Fallen:</strong> Crawls max 1 space</span>
+            <span>🔄 <strong>Reversed:</strong> Runs toward Start (DQ if &lt; 0)</span>
+            <span>💥 <strong>Bump:</strong> Knocks down occupied mascot (2nd hit = DQ!)</span>
+          </div>
+          <div id="trackShortenNotice" class="hidden text-rose-400 font-extrabold animate-pulse">
+            ⚠️ DECK EMPTY! Track folding from the rear!
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DYNAMIC PHASE ACTION PANELS ==================== -->
+
+      <!-- PANEL A: PHASE 1 - SNAKE DRAFT BETTING -->
+      <div id="bettingPhasePanel" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: Public Deck Preview (4 cols) -->
+          <div class="lg:col-span-4 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-arcade text-sm text-sky-300">🃏 KNOWN BASE DECK</h3>
+              <span class="text-[11px] text-slate-400 font-semibold">+1 card/player added secretly</span>
+            </div>
+            <p class="text-xs text-slate-300">
+              Study these visible cards before placing your bets! Secret cards will be shuffled in after drafting.
+            </p>
+            <div id="publicDeckGrid" class="grid grid-cols-3 gap-1.5 max-h-64 overflow-y-auto pr-1">
+              <!-- Cards rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Right: Available Betting Slips (8 cols) -->
+          <div class="lg:col-span-8 rounded-3xl bg-slate-900/90 border border-amber-500/40 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-arcade text-base text-amber-400">🎟️ DRAFT A BETTING TICKET</h3>
+                <p id="draftTurnBanner" class="text-xs text-slate-300 font-semibold">
+                  Snake Draft Order — Each player drafts 2 tickets total.
+                </p>
+              </div>
+              <!-- Safe vs Risk Global Flip Toggle -->
+              <div class="flex items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-700">
+                <button id="toggleSafeBtn" onclick="window.setTicketSide('SAFE')" class="px-3.5 py-1.5 rounded-xl text-xs font-arcade bg-emerald-500 text-slate-950 transition">
+                  🛡️ SAFE SIDE
+                </button>
+                <button id="toggleRiskBtn" onclick="window.setTicketSide('RISK')" class="px-3.5 py-1.5 rounded-xl text-xs font-arcade text-rose-300 hover:bg-rose-950 transition">
+                  🔥 RISK SIDE
+                </button>
+              </div>
+            </div>
+
+            <div id="race3DoubleNotice" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl">
+              ⚡ FINALE BONUS (RACE 3): Your FIRST drafted ticket is automatically marked <strong>2X DOUBLE PAYOUT</strong> (doubles both wins and losses)!
+            </div>
+
+            <div id="availableTicketsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <!-- Ticket slips rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL B: PHASE 2 - SECRET SABOTAGE / BOOST CARD -->
+      <div id="secretCardPanel" class="hidden rounded-3xl bg-slate-900/95 border-2 border-purple-500/50 p-5 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 font-arcade text-xs">PHASE 2: SECRET MANIPULATION</span>
+            <h3 class="font-arcade text-xl text-white mt-1">SLIP 1 CARD INTO THE RACE DECK</h3>
+            <p class="text-xs text-slate-300">
+              Choose 1 card from your secret hand to shuffle into the race deck so your bets cash in!
+            </p>
+          </div>
+          <div id="secretSubmittedStatus" class="text-xs font-bold text-purple-300 bg-purple-950/80 px-3.5 py-2 rounded-xl border border-purple-500/40">
+            Waiting for selections...
+          </div>
+        </div>
+
+        <div id="playerSecretHandGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-3xl mx-auto">
+          <!-- 3 hand cards rendered here -->
+        </div>
+      </div>
+
+      <!-- PANEL C: PHASE 3 - LIVE RACE FEED & CONTROLS -->
+      <div id="raceLivePanel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Active Flipped Card Spotlight -->
+        <div class="lg:col-span-5 rounded-3xl bg-slate-900/95 border border-amber-400/50 p-5 flex flex-col items-center justify-between text-center shadow-xl">
+          <div class="w-full flex items-center justify-between text-xs font-bold text-slate-400">
+            <span id="burnedCardsBadge">🔥 3 Cards Burned Face-Down</span>
+            <span id="cardsRemainingBadge">15 Cards Left</span>
+          </div>
+
+          <div id="currentFlippedCardDisplay" class="my-4 w-full max-w-xs rounded-2xl bg-slate-800/90 border-2 border-slate-600 p-5 shadow-inner">
+            <div class="text-4xl mb-2">🚦</div>
+            <div class="font-arcade text-lg text-amber-300">READY AT THE GATE!</div>
+            <p class="text-xs text-slate-300 mt-1">3 cards burned! Flipping first race card...</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            <button id="raceSpeedBtn" onclick="window.cycleRaceSpeed()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-amber-300">
+              ⏩ Speed: Normal (1.4s)
+            </button>
+            <button id="stepCardBtn" onclick="window.manualStepRace()" class="hidden px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-arcade text-xs">
+              NEXT CARD ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- Play-by-Play Stadium Announcer Log -->
+        <div class="lg:col-span-7 rounded-3xl bg-slate-950/90 border border-emerald-700/50 p-4 flex flex-col h-72">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+            <h3 class="font-arcade text-sm text-emerald-400">🎙️ STADIUM ANNOUNCER LOG</h3>
+            <span class="text-[11px] text-slate-400">Live Commentary</span>
+          </div>
+          <div id="raceCommentaryLog" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1 font-medium">
+            <!-- Log entries -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL D: PHASE 4 - RACE RESULTS & PAYOUTS -->
+      <div id="resultsPhasePanel" class="hidden rounded-3xl bg-slate-900/95 border-2 border-amber-400/60 p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 font-arcade text-xs">OFFICIAL PHOTO FINISH</span>
+            <h3 id="resultsHeaderTitle" class="font-arcade text-2xl text-white mt-1">RACE 1 PAYOUTS</h3>
+          </div>
+          <button id="nextRaceBtn" onclick="window.proceedAfterResults()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-arcade text-base shadow-lg transition">
+            NEXT RACE →
+          </button>
+        </div>
+
+        <!-- Podium + Side Bet Outcome -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 space-y-2">
+            <h4 class="font-arcade text-xs text-slate-400">🏆 MASCOT FINISH ORDER</h4>
+            <div id="podiumResultsList" class="space-y-2"></div>
+          </div>
+          <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 space-y-2">
+            <h4 class="font-arcade text-xs text-slate-400">🎯 SIDE BET RESOLUTION</h4>
+            <div id="sideBetResultBox" class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Player Payout Breakdown -->
+        <div>
+          <h4 class="font-arcade text-xs text-amber-300 mb-2.5">💵 TICKET PAYOUTS & UPDATED BANKROLLS</h4>
+          <div id="playerPayoutsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 4: FINAL CHAMPIONSHIP EPILOGUE ==================== -->
+    <section id="finalSummaryView" class="hidden max-w-4xl mx-auto">
+      <div class="rounded-3xl bg-gradient-to-b from-amber-950/90 via-slate-900 to-slate-950 border-2 border-amber-400 p-6 sm:p-8 shadow-2xl text-center space-y-6">
+        <div class="text-5xl">🏆🌭🎉</div>
+        <div>
+          <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-arcade text-xs">CHAMPIONSHIP COMPLETE</span>
+          <h2 id="grandWinnerTitle" class="font-arcade text-3xl sm:text-5xl text-white mt-2">
+            CHAMPION: PLAYER 1!
+          </h2>
+          <p class="text-sm text-amber-200/80 mt-1">Final Bankroll & Hot Streak Life Outcomes</p>
+        </div>
+
+        <div id="finalLeaderboardGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          <!-- Final cards with comedic epilogues -->
+        </div>
+
+        <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="window.leaveToLobby()" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-arcade text-base shadow-lg transition">
+            🔄 PLAY AGAIN
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: RULES GUIDE ==================== -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/50 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-arcade text-xl text-amber-400">📜 HOW TO PLAY HOT STREAK</h3>
+        <button onclick="window.closeModal('rulesModal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <p><strong class="text-amber-300">Goal:</strong> End 3 chaotic mascot races with the most cash! Everyone starts with <strong>$10</strong> (your cash can never drop below $0).</p>
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 space-y-2">
+          <p><strong class="text-emerald-400">1. Snake Draft Betting:</strong> Inspect the visible base deck and active Side Bet. In snake order (1→N, then N→1), draft <strong>2 tickets</strong>. Flip any ticket between <strong>SAFE</strong> (reliable payout, $0 on loss) and <strong>RISK</strong> (huge payout, negative cash penalty on loss!).</p>
+          <p><strong class="text-purple-400">2. Secret Card Sabotage:</strong> Pick 1 card from your 3-card hand to secretly shuffle into the race deck.</p>
+          <p><strong class="text-sky-400">3. The Race:</strong> 3 cards are burned face-down (creating uncertainty!). Remaining cards flip one by one until <strong>3 mascots finish or get Disqualified (DQ)</strong>.</p>
+          <p><strong class="text-rose-400">4. Hazards & Bumps:</strong> Moving into another mascot's space knocks them down (😵). Knocking down an already-fallen mascot <strong>Disqualifies (DQ)</strong> them! Running off the side lanes or backwards past Start also causes DQ.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GITHUB & FIREBASE SETUP ==================== -->
+  <div id="deployModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-sky-500/50 rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-arcade text-xl text-sky-400">🚀 GITHUB PAGES & FIREBASE SETUP</h3>
+        <button onclick="window.closeModal('deployModal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200">
+        <p>Your Firebase project (<code class="text-amber-300 font-mono-code">hot-streak-ac729</code>) is already wired into this single-file app! Follow these 3 steps to play online with friends:</p>
+
+        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+          <p class="font-bold text-amber-300">Step 1: Enable Anonymous Auth in Firebase Console</p>
+          <p class="text-xs text-slate-300">Open <strong>Firebase Console → Authentication → Sign-in method</strong> and enable <strong>Anonymous</strong>.</p>
+
+          <p class="font-bold text-amber-300 pt-1">Step 2: Enable Cloud Firestore & Set Rules</p>
+          <p class="text-xs text-slate-300">Open <strong>Firestore Database → Rules</strong> and allow authenticated room read/write:</p>
+          <pre class="bg-slate-900 p-2.5 rounded-xl font-mono-code text-[11px] text-emerald-300 overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{roomId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+
+          <p class="font-bold text-amber-300 pt-1">Step 3: Host on GitHub Pages</p>
+          <p class="text-xs text-slate-300">Upload this single <code class="text-sky-300">index.html</code> file to a GitHub repository, go to <strong>Settings → Pages → Deploy from branch (main)</strong>, and add your <code class="text-sky-300">*.github.io</code> domain under <strong>Firebase Auth → Settings → Authorized domains</strong>.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button onclick="window.copyFullSourceForGitHub()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-arcade text-xs transition">
+            📋 Copy Full index.html Code
+          </button>
+          <span id="copyConfirmToast" class="text-xs font-bold text-emerald-400 hidden">✓ Copied entire HTML file to clipboard!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE + GAME ENGINE SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. EXACT USER-PROVIDED FIREBASE CONFIGURATION
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBh9V-_uVNA7zPm4jblfdbnIyJwcOJpOvs",
+      authDomain: "hot-streak-ac729.firebaseapp.com",
+      projectId: "hot-streak-ac729",
+      storageBucket: "hot-streak-ac729.firebasestorage.app",
+      messagingSenderId: "304982298893",
+      appId: "1:304982298893:web:83afac9e7626c550b22044"
+    };
+
+    let firebaseApp = null;
+    let auth = null;
+    let db = null;
+    let currentUserUid = null;
+    let unsubscribeRoom = null;
+
+    try {
+      firebaseApp = initializeApp(firebaseConfig);
+      auth = getAuth(firebaseApp);
+      db = getFirestore(firebaseApp);
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUserUid = user.uid;
+          const el = document.getElementById("firebaseAuthStatus");
+          if (el) el.innerHTML = `<span class="text-emerald-400 font-bold">● Firebase Ready</span> (${user.uid.slice(0, 6)}…)`;
+        }
+      });
+
+      signInAnonymously(auth).catch((err) => {
+        console.warn("Firebase Anonymous Auth warning:", err);
+        const el = document.getElementById("firebaseAuthStatus");
+        if (el) el.innerHTML = `<span class="text-amber-400">⚠ Enable Anonymous Auth in Console</span>`;
+      });
+    } catch (e) {
+      console.error("Firebase init error:", e);
+    }
+
+    // =========================================================================
+    // 2. SOUND EFFECTS ENGINE (Web Audio API Synth - Zero External Assets)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, type = "sine", duration = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (_) {}
+    }
+
+    const SFX = {
+      click: () => playTone(520, "triangle", 0.08),
+      draft: () => { playTone(440, "sine", 0.1); playTone(660, "sine", 0.15, 0.08); },
+      move: () => playTone(380, "triangle", 0.11),
+      star: () => { playTone(587, "sine", 0.1); playTone(880, "sine", 0.18, 0.09); },
+      crash: () => { playTone(140, "sawtooth", 0.25); playTone(95, "square", 0.25, 0.06); },
+      dq: () => { playTone(220, "sawtooth", 0.2); playTone(150, "sawtooth", 0.35, 0.15); },
+      finish: () => {
+        playTone(523, "triangle", 0.12, 0);
+        playTone(659, "triangle", 0.12, 0.1);
+        playTone(784, "triangle", 0.12, 0.2);
+        playTone(1046, "triangle", 0.28, 0.3);
+      }
+    };
+
+    window.toggleSound = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    };
+
+    // =========================================================================
+    // 3. GAME CONSTANTS & AUTHENTIC HOT STREAK DATA
+    // =========================================================================
+    const MASCOTS = [
+      { id: "hurley", name: "Hurley", emoji: "🌭", color: "red", bg: "bg-red-600", border: "border-red-400", text: "text-red-300", defaultLane: 0 },
+      { id: "gobbler", name: "Gobbler", emoji: "🐻", color: "amber", bg: "bg-amber-600", border: "border-amber-400", text: "text-amber-300", defaultLane: 1 },
+      { id: "dangle", name: "Dangle", emoji: "🐟", color: "sky", bg: "bg-sky-600", border: "border-sky-400", text: "text-sky-300", defaultLane: 2 },
+      { id: "mum", name: "Mum", emoji: "👑", color: "purple", bg: "bg-purple-600", border: "border-purple-400", text: "text-purple-300", defaultLane: 3 }
+    ];
+
+    const TRACK_LENGTH = 12; // 0 = Start, 1..11 = Track spaces, 12 = Finish Line
+    const STAR_SPACES = [3, 6, 9];
+
+    const SIDE_BETS_POOL = [
+      {
+        id: "two_fall",
+        text: "Will at least 2 mascots fall down during this race?",
+        check: (state) => state.raceStats.fallenMascots.length >= 2,
+        liveStatus: (state) => `Unique fallen: ${state.raceStats.fallenMascots.length} / 2`
+      },
+      {
+        id: "any_dq",
+        text: "Will ANY mascot get Disqualified (DQ) this race?",
+        check: (state) => state.mascots.some(m => m.dq),
+        liveStatus: (state) => `DQs so far: ${state.mascots.filter(m => m.dq).length}`
+      },
+      {
+        id: "all_finish",
+        text: "Will ALL 4 mascots finish without any DQ?",
+        check: (state) => state.mascots.every(m => m.finished && !m.dq),
+        liveStatus: (state) => `Finished: ${state.mascots.filter(m => m.finished).length}/4 | DQs: ${state.mascots.filter(m => m.dq).length}`
+      },
+      {
+        id: "backwards_action",
+        text: "Will at least 2 mascots turn around backwards during the race?",
+        check: (state) => state.raceStats.turnedAroundMascots.length >= 2,
+        liveStatus: (state) => `Turned around: ${state.raceStats.turnedAroundMascots.length} / 2`
+      },
+      {
+        id: "photo_finish",
+        text: "Will 1st and 2nd place be decided on the final step or by ≤1 space?",
+        check: (state) => {
+          const finishers = state.mascots.filter(m => m.finished).sort((a, b) => a.finishOrder - b.finishOrder);
+          return finishers.length >= 2;
+        },
+        liveStatus: (state) => `Finishers: ${state.mascots.filter(m => m.finished).length}`
+      }
+    ];
+
+    // Base Card Generators
+    function buildBasePublicDeck(playerCount) {
+      // Total deck after secret cards = 18. So public deck = 18 - playerCount.
+      const targetSize = Math.max(12, 18 - playerCount);
+      const templates = [
+        { mascot: "hurley", type: "MOVE", value: 2, label: "+2 Sprint", icon: "⚡" },
+        { mascot: "hurley", type: "MOVE", value: 1, label: "+1 Jog", icon: "👟" },
+        { mascot: "hurley", type: "STAR", value: 0, label: "Star Warp", icon: "⭐" },
+        { mascot: "hurley", type: "FALL", value: 0, label: "Trip & Fall", icon: "💥" },
+        { mascot: "gobbler", type: "MOVE", value: 2, label: "+2 Sprint", icon: "⚡" },
+        { mascot: "gobbler", type: "MOVE", value: 1, label: "+1 Jog", icon: "👟" },
+        { mascot: "gobbler", type: "SWERVE", value: 1, label: "Swerve +1", icon: "↗️" },
+        { mascot: "gobbler", type: "TURN", value: 0, label: "Turn Around", icon: "🔄" },
+        { mascot: "dangle", type: "MOVE", value: 3, label: "+3 Dash", icon: "🚀" },
+        { mascot: "dangle", type: "MOVE", value: -1, label: "-1 Backpedal", icon: "⏪" },
+        { mascot: "dangle", type: "RECOVER", value: 1, label: "Recover +1", icon: "🩹" },
+        { mascot: "dangle", type: "FALL", value: 0, label: "Slip & Fall", icon: "💥" },
+        { mascot: "mum", type: "MOVE", value: 2, label: "+2 Stride", icon: "⚡" },
+        { mascot: "mum", type: "STAR", value: 0, label: "Star Warp", icon: "⭐" },
+        { mascot: "mum", type: "SWERVE", value: -1, label: "Swerve Left", icon: "↖️" },
+        { mascot: "all", type: "ALL_SURGE", value: 1, label: "Everyone +1", icon: "🟢" }
+      ];
+      return shuffleArray(templates).slice(0, targetSize).map((c, idx) => ({ ...c, id: `pub_${idx}_${Math.random().toString(36).slice(2,6)}` }));
+    }
+
+    function generateSecretHand() {
+      const pool = [
+        { mascot: "hurley", type: "MOVE", value: 3, label: "+3 Turbo", icon: "🚀" },
+        { mascot: "hurley", type: "TURN", value: 0, label: "Turn Around", icon: "🔄" },
+        { mascot: "gobbler", type: "MOVE", value: 3, label: "+3 Turbo", icon: "🚀" },
+        { mascot: "gobbler", type: "FALL", value: 0, label: "Trip & Fall", icon: "💥" },
+        { mascot: "dangle", type: "STAR", value: 0, label: "Star Warp", icon: "⭐" },
+        { mascot: "dangle", type: "TURN", value: 0, label: "Turn Around", icon: "🔄" },
+        { mascot: "mum", type: "MOVE", value: 3, label: "+3 Turbo", icon: "🚀" },
+        { mascot: "mum", type: "FALL", value: 0, label: "Trip & Fall", icon: "💥" },
+        { mascot: "all", type: "ALL_SURGE", value: 1, label: "Everyone +1", icon: "🟢" },
+        { mascot: "hurley", type: "RECOVER", value: 1, label: "Recover +1", icon: "🩹" },
+        { mascot: "gobbler", type: "RECOVER", value: 1, label: "Recover +1", icon: "🩹" },
+        { mascot: "mum", type: "RECOVER", value: 1, label: "Recover +1", icon: "🩹" }
+      ];
+      return shuffleArray(pool).slice(0, 3).map((c, idx) => ({ ...c, id: `sec_${idx}_${Math.random().toString(36).slice(2,6)}` }));
+    }
+
+    function buildBettingTicketsPool(playerCount) {
+      // Create enough tickets so everyone can draft 2 (with extras left over)
+      const copiesPerMascot = playerCount >= 5 ? 2 : 1;
+      const tickets = [];
+      MASCOTS.forEach(m => {
+        for (let i = 0; i < copiesPerMascot; i++) {
+          tickets.push({
+            id: `t_${m.id}_${i}`,
+            category: "MASCOT",
+            target: m.id,
+            title: `${m.emoji} ${m.name.toUpperCase()}`,
+            safeDesc: "1st +$10 | 2nd +$7 | 3rd +$5 | 4th $0",
+            riskDesc: "1st +$18 | 2nd +$4 | 3rd $0 | 4th -$4",
+            claimedBy: null,
+            side: "SAFE",
+            isDouble: false
+          });
+        }
+      });
+      // Side Bet YES & NO tickets
+      const sideCopies = playerCount >= 4 ? 2 : 1;
+      for (let i = 0; i < sideCopies; i++) {
+        tickets.push({
+          id: `t_side_yes_${i}`,
+          category: "SIDE",
+          target: "YES",
+          title: "✅ SIDE BET: YES",
+          safeDesc: "If True: +$8 | If False: $0",
+          riskDesc: "If True: +$16 | If False: -$6",
+          claimedBy: null,
+          side: "SAFE",
+          isDouble: false
+        });
+        tickets.push({
+          id: `t_side_no_${i}`,
+          category: "SIDE",
+          target: "NO",
+          title: "❌ SIDE BET: NO",
+          safeDesc: "If False: +$8 | If True: $0",
+          riskDesc: "If False: +$16 | If True: -$6",
+          claimedBy: null,
+          side: "SAFE",
+          isDouble: false
+        });
+      }
+      return tickets;
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    let appMode = "LOCAL"; // "LOCAL" | "ONLINE"
+    let roomCode = null;
+    let myPlayerId = null;
+    let selectedTicketSide = "SAFE"; // "SAFE" | "RISK"
+    let raceSpeedMs = 1400;
+    let raceTimerHandle = null;
+
+    let gameState = null;
+
+    function createInitialGameState(playersList, mode = "LOCAL") {
+      const state = {
+        mode,
+        status: "PLAYING", // WAITING | PLAYING | FINISHED
+        raceNumber: 1,
+        maxRaces: 3,
+        phase: "BETTING", // BETTING | SECRET_CARD | RACING | RESULTS
+        players: playersList.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          isBot: !!p.isBot,
+          cash: 10,
+          tickets: [],
+          hand: generateSecretHand(),
+          selectedSecretCardId: null
+        })),
+        mascots: createFreshMascots(),
+        trackBackWall: 0, // Increases if deck empties
+        sideBet: SIDE_BETS_POOL[0],
+        publicDeck: buildBasePublicDeck(playersList.length),
+        raceDeck: [],
+        burnedCount: 0,
+        ticketsPool: buildBettingTicketsPool(playersList.length),
+        draftOrder: buildSnakeDraftOrder(playersList.length),
+        draftStep: 0,
+        raceStats: {
+          fallenMascots: [],
+          turnedAroundMascots: []
+        },
+        lastFlippedCard: null,
+        commentary: [],
+        lastRacePayouts: []
+      };
+      return state;
+    }
+
+    function createFreshMascots() {
+      return MASCOTS.map(m => ({
+        id: m.id,
+        name: m.name,
+        emoji: m.emoji,
+        color: m.color,
+        lane: m.defaultLane,
+        pos: 0, // 0 = start box, 1..11 = track, 12 = finish
+        facing: 1, // 1 = forward (toward 12), -1 = backwards (toward 0)
+        fallen: false,
+        dq: false,
+        finished: false,
+        finishOrder: null
+      }));
+    }
+
+    function buildSnakeDraftOrder(n) {
+      const forward = Array.from({ length: n }, (_, i) => i);
+      const backward = [...forward].reverse();
+      return [...forward, ...backward];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 5. LOBBY & FIREBASE MULTIPLAYER HANDLERS
+    // =========================================================================
+    window.startLocalGame = () => {
+      SFX.click();
+      const humanName = (document.getElementById("localPlayerName").value || "You").trim();
+      const botCount = parseInt(document.getElementById("botCountSelect").value, 10) || 3;
+      const botNames = ["Betting Betty", "Lucky Lou", "Risky Rick", "Vegas Vic"];
+
+      myPlayerId = "p_human_0";
+      appMode = "LOCAL";
+
+      const players = [{ id: myPlayerId, name: humanName, isBot: false }];
+      for (let i = 0; i < botCount; i++) {
+        players.push({ id: `bot_${i + 1}`, name: botNames[i], isBot: true });
+      }
+
+      gameState = createInitialGameState(players, "LOCAL");
+      showView("gameBoardView");
+      updateModeBadge("Single Device vs AI");
+      renderAll();
+      triggerBotTurnIfNeeded();
+    };
+
+    window.createOnlineRoom = async () => {
+      SFX.click();
+      if (!db || !auth) {
+        showFirebaseError("Firebase SDK failed to initialize.");
+        return;
+      }
+      try {
+        if (!auth.currentUser) {
+          const cred = await signInAnonymously(auth);
+          currentUserUid = cred.user.uid;
+        }
+        const playerName = (document.getElementById("onlinePlayerName").value || "Host").trim();
+        myPlayerId = currentUserUid;
+        appMode = "ONLINE";
+        roomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
+
+        const initialRoomData = {
+          roomCode,
+          hostId: myPlayerId,
+          status: "WAITING",
+          players: [{ id: myPlayerId, name: playerName, isBot: false }],
+          state: null
+        };
+
+        await setDoc(doc(db, "rooms", roomCode), initialRoomData);
+        subscribeToOnlineRoom(roomCode);
+      } catch (err) {
+        console.error(err);
+        showFirebaseError(err.message || "Permission denied. Enable Anonymous Auth & Firestore Rules in Firebase Console.");
+      }
+    };
+
+    window.joinOnlineRoom = async () => {
+      SFX.click();
+      const code = (document.getElementById("joinRoomCodeInput").value || "").trim().toUpperCase();
+      if (!code || code.length < 4) {
+        showFirebaseError("Please enter a valid room code.");
+        return;
+      }
+      if (!db || !auth) return;
+
+      try {
+        if (!auth.currentUser) {
+          const cred = await signInAnonymously(auth);
+          currentUserUid = cred.user.uid;
+        }
+        const playerName = (document.getElementById("onlinePlayerName").value || "Guest").trim();
+        myPlayerId = currentUserUid;
+        appMode = "ONLINE";
+        roomCode = code;
+
+        const roomRef = doc(db, "rooms", roomCode);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showFirebaseError(`Room "${roomCode}" not found.`);
+          return;
+        }
+        const data = snap.data();
+        if (data.status !== "WAITING") {
+          showFirebaseError("That race has already started!");
+          return;
+        }
+        const exists = data.players.some(p => p.id === myPlayerId);
+        if (!exists) {
+          if (data.players.length >= 6) {
+            showFirebaseError("Room is full (max 6 players).");
+            return;
+          }
+          await updateDoc(roomRef, {
+            players: [...data.players, { id: myPlayerId, name: playerName, isBot: false }]
+          });
+        }
+        subscribeToOnlineRoom(roomCode);
+      } catch (err) {
+        console.error(err);
+        showFirebaseError(err.message || "Error joining room.");
+      }
+    };
+
+    function subscribeToOnlineRoom(code) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      updateModeBadge(`Online Room: ${code}`);
+      unsubscribeRoom = onSnapshot(doc(db, "rooms", code), (snap) => {
+        if (!snap.exists()) return;
+        const room = snap.data();
+
+        if (room.status === "WAITING") {
+          showView("waitingRoomView");
+          document.getElementById("displayRoomCode").textContent = room.roomCode;
+          document.getElementById("waitingPlayerCount").textContent = room.players.length;
+          document.getElementById("waitingPlayersList").innerHTML = room.players.map((p, idx) => `
+            <div class="flex items-center justify-between bg-slate-800/90 px-3.5 py-2.5 rounded-xl border border-slate-700">
+              <span class="font-bold text-sm text-white">${p.name} ${p.id === myPlayerId ? '<span class="text-amber-400 text-xs">(You)</span>' : ''}</span>
+              <span class="text-[10px] font-arcade px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">${idx === 0 ? 'HOST' : 'PLAYER'}</span>
+            </div>
+          `).join("");
+
+          const isHost = room.hostId === myPlayerId;
+          document.getElementById("hostWaitingControls").classList.toggle("hidden", !isHost);
+          document.getElementById("guestWaitingMessage").classList.toggle("hidden", isHost);
+        } else if (room.status === "PLAYING" && room.state) {
+          gameState = room.state;
+          showView("gameBoardView");
+          renderAll();
+          // Host drives bot turns & race animation ticks
+          if (room.hostId === myPlayerId) {
+            triggerBotTurnIfNeeded();
+          }
+        }
+      });
+    }
+
+    window.hostStartOnlineGame = async () => {
+      SFX.click();
+      const roomRef = doc(db, "rooms", roomCode);
+      const snap = await getDoc(roomRef);
+      if (!snap.exists()) return;
+      const room = snap.data();
+      let players = [...room.players];
+      const fillBots = document.getElementById("onlineFillBotsCheckbox").checked;
+      const botNames = ["Betting Betty", "Lucky Lou", "Risky Rick"];
+      let bIdx = 0;
+      while (fillBots && players.length < 4 && bIdx < botNames.length) {
+        players.push({ id: `bot_${bIdx + 1}`, name: botNames[bIdx], isBot: true });
+        bIdx++;
+      }
+
+      const initialState = createInitialGameState(players, "ONLINE");
+      await updateDoc(roomRef, {
+        status: "PLAYING",
+        players,
+        state: initialState
+      });
+    };
+
+    async function syncGameState() {
+      if (appMode === "LOCAL") {
+        renderAll();
+      } else if (appMode === "ONLINE" && roomCode && db) {
+        try {
+          await updateDoc(doc(db, "rooms", roomCode), { state: gameState });
+        } catch (err) {
+          console.error("Sync failed:", err);
+        }
+      }
+    }
+
+    window.copyRoomCode = () => {
+      if (!roomCode) return;
+      const tmp = document.createElement("textarea");
+      tmp.value = roomCode;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+      SFX.draft();
+    };
+
+    window.leaveToLobby = () => {
+      if (raceTimerHandle) clearInterval(raceTimerHandle);
+      if (unsubscribeRoom) unsubscribeRoom();
+      gameState = null;
+      roomCode = null;
+      document.getElementById("modeBadge").classList.add("hidden");
+      showView("lobbyView");
+    };
+
+    function showFirebaseError(msg) {
+      const banner = document.getElementById("firebaseAlertBanner");
+      document.getElementById("firebaseAlertMsg").textContent = msg;
+      banner.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 6. PHASE 1: SNAKE DRAFT BETTING LOGIC
+    // =========================================================================
+    window.setTicketSide = (side) => {
+      SFX.click();
+      selectedTicketSide = side;
+      const safeBtn = document.getElementById("toggleSafeBtn");
+      const riskBtn = document.getElementById("toggleRiskBtn");
+      if (side === "SAFE") {
+        safeBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-arcade bg-emerald-500 text-slate-950 transition";
+        riskBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-arcade text-rose-300 hover:bg-rose-950 transition";
+      } else {
+        safeBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-arcade text-emerald-300 hover:bg-emerald-950 transition";
+        riskBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-arcade bg-rose-500 text-white transition";
+      }
+      renderBettingPanel();
+    };
+
+    window.draftTicket = async (ticketId) => {
+      if (!gameState || gameState.phase !== "BETTING") return;
+      const activePlayerIdx = gameState.draftOrder[gameState.draftStep];
+      const activePlayer = gameState.players[activePlayerIdx];
+      if (!activePlayer || activePlayer.id !== myPlayerId) return;
+
+      await executeDraftForPlayer(activePlayer.id, ticketId, selectedTicketSide);
+      triggerBotTurnIfNeeded();
+    };
+
+    async function executeDraftForPlayer(playerId, ticketId, side) {
+      const ticket = gameState.ticketsPool.find(t => t.id === ticketId && !t.claimedBy);
+      const player = gameState.players.find(p => p.id === playerId);
+      if (!ticket || !player) return;
+
+      SFX.draft();
+      const isRace3FirstTicket = (gameState.raceNumber === 3 && player.tickets.length === 0);
+
+      ticket.claimedBy = player.id;
+      ticket.side = side;
+      ticket.isDouble = isRace3FirstTicket;
+
+      player.tickets.push({ ...ticket });
+      gameState.draftStep += 1;
+
+      // Check if all players have drafted 2 tickets
+      if (gameState.draftStep >= gameState.draftOrder.length) {
+        gameState.phase = "SECRET_CARD";
+        // Bots immediately pick their secret card
+        gameState.players.forEach(p => {
+          if (p.isBot && !p.selectedSecretCardId) {
+            p.selectedSecretCardId = chooseSmartBotSecretCard(p);
+          }
+        });
+      }
+
+      await syncGameState();
+    }
+
+    // =========================================================================
+    // 7. PHASE 2: SECRET CARD SABOTAGE / BOOST
+    // =========================================================================
+    window.selectSecretCard = async (cardId) => {
+      if (!gameState || gameState.phase !== "SECRET_CARD") return;
+      const me = gameState.players.find(p => p.id === myPlayerId);
+      if (!me || me.selectedSecretCardId) return;
+
+      SFX.draft();
+      me.selectedSecretCardId = cardId;
+
+      await checkAllSecretCardsSubmitted();
+    };
+
+    async function checkAllSecretCardsSubmitted() {
+      const allReady = gameState.players.every(p => !!p.selectedSecretCardId);
+      if (allReady) {
+        // Assemble 18-card race deck: publicDeck + 1 secret card per player
+        const secretCards = [];
+        gameState.players.forEach(p => {
+          const chosen = p.hand.find(c => c.id === p.selectedSecretCardId) || p.hand[0];
+          secretCards.push({ ...chosen, addedBy: p.name });
+          // Remove used card from hand and replenish 1 new card for next race
+          p.hand = p.hand.filter(c => c.id !== chosen.id);
+          while (p.hand.length < 3) {
+            p.hand.push(generateSecretHand()[0]);
+          }
+        });
+
+        const fullDeck = shuffleArray([...gameState.publicDeck, ...secretCards]);
+        // Burn 3 cards face-down!
+        const burned = fullDeck.splice(0, 3);
+        gameState.burnedCount = burned.length;
+        gameState.raceDeck = fullDeck;
+        gameState.phase = "RACING";
+        gameState.commentary = [
+          `🔥 3 cards burned face-down! ${gameState.raceDeck.length} cards remain in the race deck.`,
+          `🚦 AND THEY'RE OFF! Race ${gameState.raceNumber} is underway!`
+        ];
+        await syncGameState();
+        startRaceLoopIfAuthorized();
+      } else {
+        await syncGameState();
+      }
+    }
+
+    // =========================================================================
+    // 8. PHASE 3: LIVE RACE ENGINE (AUTHENTIC HOT STREAK MOVEMENT & COLLISIONS)
+    // =========================================================================
+    window.cycleRaceSpeed = () => {
+      SFX.click();
+      const btn = document.getElementById("raceSpeedBtn");
+      if (raceSpeedMs === 1400) {
+        raceSpeedMs = 650;
+        btn.textContent = "⏩ Speed: Turbo (0.65s)";
+      } else if (raceSpeedMs === 650) {
+        raceSpeedMs = 0;
+        btn.textContent = "⏸️ Speed: Manual Step";
+        document.getElementById("stepCardBtn").classList.remove("hidden");
+      } else {
+        raceSpeedMs = 1400;
+        btn.textContent = "⏩ Speed: Normal (1.4s)";
+        document.getElementById("stepCardBtn").classList.add("hidden");
+      }
+      startRaceLoopIfAuthorized();
+    };
+
+    window.manualStepRace = async () => {
+      if (!gameState || gameState.phase !== "RACING") return;
+      await stepSingleRaceCard();
+    };
+
+    function startRaceLoopIfAuthorized() {
+      if (raceTimerHandle) clearInterval(raceTimerHandle);
+      if (!gameState || gameState.phase !== "RACING") return;
+      if (raceSpeedMs === 0) return;
+
+      // In online mode, only the host runs the automatic timer
+      if (appMode === "ONLINE" && gameState.players[0].id !== myPlayerId) return;
+
+      raceTimerHandle = setInterval(async () => {
+        if (!gameState || gameState.phase !== "RACING") {
+          clearInterval(raceTimerHandle);
+          return;
+        }
+        await stepSingleRaceCard();
+      }, raceSpeedMs);
+    }
+
+    async function stepSingleRaceCard() {
+      if (!gameState || gameState.phase !== "RACING") return;
+
+      // If deck runs empty before 3 mascots finish/DQ, shorten track from the back!
+      if (gameState.raceDeck.length === 0) {
+        gameState.trackBackWall += 1;
+        gameState.commentary.unshift(`⚠️ DECK EMPTY! The rear wall collapses to Space ${gameState.trackBackWall}!`);
+        gameState.mascots.forEach(m => {
+          if (!m.finished && !m.dq && m.pos < gameState.trackBackWall) {
+            m.dq = true;
+            SFX.dq();
+            gameState.commentary.unshift(`🚫 ${m.emoji} ${m.name} got swallowed by the collapsing track — DISQUALIFIED!`);
+          }
+        });
+        if (checkRaceEndCondition()) {
+          await finalizeRaceAndCalculatePayouts();
+          return;
+        }
+        await syncGameState();
+        return;
+      }
+
+      const card = gameState.raceDeck.shift();
+      gameState.lastFlippedCard = card;
+      resolveRaceCardEffect(card);
+
+      if (checkRaceEndCondition()) {
+        clearInterval(raceTimerHandle);
+        await finalizeRaceAndCalculatePayouts();
+      } else {
+        await syncGameState();
+      }
+    }
+
+    function resolveRaceCardEffect(card) {
+      // Special Green Multi-Card: Everyone standing moves +1 (cannot cross finish line)
+      if (card.type === "ALL_SURGE") {
+        SFX.move();
+        let movedNames = [];
+        gameState.mascots.forEach(m => {
+          if (!m.finished && !m.dq && !m.fallen && m.pos < 11) {
+            const nextPos = m.pos + m.facing;
+            if (nextPos >= gameState.trackBackWall && nextPos <= 11) {
+              handleLaneCollision(m, m.lane, nextPos);
+              m.pos = nextPos;
+              movedNames.push(m.name);
+            }
+          }
+        });
+        gameState.commentary.unshift(`🟢 EVERYONE SURGES! Standing mascots (${movedNames.join(", ") || "none"}) step +1.`);
+        return;
+      }
+
+      const mascot = gameState.mascots.find(m => m.id === card.mascot);
+      if (!mascot) return;
+
+      if (mascot.finished || mascot.dq) {
+        gameState.commentary.unshift(`⏭️ ${card.icon} ${mascot.name} (${card.label}) — already ${mascot.finished ? "finished" : "DQ'd"}, card ignored!`);
+        return;
+      }
+
+      // 1. FALL DOWN CARD
+      if (card.type === "FALL") {
+        if (!mascot.fallen) {
+          mascot.fallen = true;
+          recordUniqueStat(gameState.raceStats.fallenMascots, mascot.id);
+          SFX.crash();
+          gameState.commentary.unshift(`💥 ${mascot.emoji} ${mascot.name} TRIPS AND FALLS FACE-DOWN! (Crawls 1 space per move)`);
+        } else {
+          SFX.crash();
+          gameState.commentary.unshift(`😵 ${mascot.emoji} ${mascot.name} is already down on the turf!`);
+        }
+        return;
+      }
+
+      // 2. TURN AROUND CARD
+      if (card.type === "TURN") {
+        mascot.facing *= -1;
+        recordUniqueStat(gameState.raceStats.turnedAroundMascots, mascot.id);
+        SFX.move();
+        const dirText = mascot.facing === 1 ? "FORWARD toward Finish! ➡️" : "BACKWARDS toward Start! ⬅️";
+        gameState.commentary.unshift(`🔄 ${mascot.emoji} ${mascot.name} spins 180° and is now facing ${dirText}`);
+        return;
+      }
+
+      // 3. RECOVER CARD
+      if (card.type === "RECOVER") {
+        mascot.fallen = false;
+        mascot.facing = 1;
+        SFX.star();
+        gameState.commentary.unshift(`🩹 ${mascot.emoji} ${mascot.name} shakes it off, stands up facing forward, and steps +1!`);
+        advanceMascotStepByStep(mascot, 1, 1);
+        return;
+      }
+
+      // 4. STAR WARP CARD
+      if (card.type === "STAR") {
+        if (mascot.fallen) {
+          SFX.move();
+          gameState.commentary.unshift(`⭐😵 ${mascot.emoji} ${mascot.name} pulled a Star card while fallen — crawls 1 space!`);
+          advanceMascotStepByStep(mascot, 1, mascot.facing);
+          return;
+        }
+        SFX.star();
+        if (mascot.facing === 1) {
+          const nextStar = STAR_SPACES.find(s => s > mascot.pos);
+          const target = nextStar !== undefined ? nextStar : TRACK_LENGTH;
+          const steps = target - mascot.pos;
+          gameState.commentary.unshift(`⭐ ${mascot.emoji} ${mascot.name} WARPS forward to ${target >= TRACK_LENGTH ? "the FINISH LINE!" : "Star Space " + target + "!"}`);
+          advanceMascotStepByStep(mascot, steps, 1);
+        } else {
+          const prevStars = [...STAR_SPACES].reverse();
+          const prevStar = prevStars.find(s => s < mascot.pos);
+          const target = prevStar !== undefined ? prevStar : -1;
+          const steps = mascot.pos - target;
+          gameState.commentary.unshift(`⭐⬅️ ${mascot.emoji} ${mascot.name} WARPS backwards to ${target < 0 ? "OFF THE TRACK!" : "Star Space " + target + "!"}`);
+          advanceMascotStepByStep(mascot, steps, -1);
+        }
+        return;
+      }
+
+      // 5. SWERVE CARD
+      if (card.type === "SWERVE") {
+        const moveDir = mascot.facing;
+        advanceMascotStepByStep(mascot, 1, moveDir);
+        if (mascot.finished || mascot.dq) return;
+
+        const newLane = mascot.lane + card.value; // -1 = left/up, +1 = right/down
+        if (newLane < 0 || newLane > 3) {
+          mascot.dq = true;
+          SFX.dq();
+          gameState.commentary.unshift(`🚫 ${mascot.emoji} ${mascot.name} swerved OUT OF BOUNDS into the crowd — DISQUALIFIED!`);
+        } else {
+          handleLaneCollision(mascot, newLane, mascot.pos);
+          mascot.lane = newLane;
+          SFX.move();
+          gameState.commentary.unshift(`↗️ ${mascot.emoji} ${mascot.name} advances +1 and swerves into Lane ${newLane + 1}!`);
+        }
+        return;
+      }
+
+      // 6. STANDARD MOVE CARD (+1, +2, +3, -1)
+      if (card.type === "MOVE") {
+        const rawSteps = Math.abs(card.value);
+        const effectiveSteps = mascot.fallen ? 1 : rawSteps;
+        const moveDir = card.value >= 0 ? mascot.facing : -mascot.facing;
+
+        if (mascot.fallen && rawSteps > 1) {
+          gameState.commentary.unshift(`😵 ${mascot.emoji} ${mascot.name} (${card.label}) is fallen and only crawls 1 space!`);
+        } else {
+          gameState.commentary.unshift(`${card.icon} ${mascot.emoji} ${mascot.name} moves ${card.value >= 0 ? "+" : ""}${card.value} ${mascot.facing === -1 ? "(facing backwards!)" : ""}`);
+        }
+        SFX.move();
+        advanceMascotStepByStep(mascot, effectiveSteps, moveDir);
+      }
+    }
+
+    function advanceMascotStepByStep(mascot, steps, dir) {
+      for (let s = 0; s < steps; s++) {
+        if (mascot.finished || mascot.dq) break;
+        const nextPos = mascot.pos + dir;
+
+        // Off the back of the track -> DQ!
+        if (nextPos < gameState.trackBackWall) {
+          mascot.pos = nextPos;
+          mascot.dq = true;
+          SFX.dq();
+          gameState.commentary.unshift(`🚫 ${mascot.emoji} ${mascot.name} ran backwards off the track — DISQUALIFIED!`);
+          break;
+        }
+
+        // Crossed Finish Line!
+        if (nextPos >= TRACK_LENGTH) {
+          mascot.pos = TRACK_LENGTH;
+          mascot.finished = true;
+          const alreadyFinished = gameState.mascots.filter(m => m.finished && m.id !== mascot.id).length;
+          mascot.finishOrder = alreadyFinished + 1;
+          SFX.finish();
+          gameState.commentary.unshift(`🏁🎉 ${mascot.emoji} ${mascot.name} CROSSES THE FINISH LINE IN #${mascot.finishOrder} PLACE!`);
+          break;
+        }
+
+        // Check collision in current lane at nextPos
+        handleLaneCollision(mascot, mascot.lane, nextPos);
+        mascot.pos = nextPos;
+      }
+    }
+
+    function handleLaneCollision(mover, targetLane, targetPos) {
+      if (targetPos <= 0 || targetPos >= TRACK_LENGTH) return;
+      const victim = gameState.mascots.find(
+        other => other.id !== mover.id && !other.finished && !other.dq && other.lane === targetLane && other.pos === targetPos
+      );
+      if (!victim) return;
+
+      if (!victim.fallen) {
+        victim.fallen = true;
+        recordUniqueStat(gameState.raceStats.fallenMascots, victim.id);
+        SFX.crash();
+        gameState.commentary.unshift(`💥 BUMP! ${mover.emoji} ${mover.name} tramples ${victim.emoji} ${victim.name}, knocking them down!`);
+      } else {
+        victim.dq = true;
+        SFX.dq();
+        gameState.commentary.unshift(`🚑🚫 DOUBLE HIT! ${mover.emoji} ${mover.name} runs over already-fallen ${victim.emoji} ${victim.name} — DISQUALIFIED!`);
+      }
+    }
+
+    function recordUniqueStat(arr, id) {
+      if (!arr.includes(id)) arr.push(id);
+    }
+
+    function checkRaceEndCondition() {
+      const doneCount = gameState.mascots.filter(m => m.finished || m.dq).length;
+      return doneCount >= 3;
+    }
+
+    // =========================================================================
+    // 9. PHASE 4: PAYOUTS & RACE PROGRESSION
+    // =========================================================================
+    async function finalizeRaceAndCalculatePayouts() {
+      // Rank mascots: Finished mascots first (by finishOrder), then remaining active mascots (by pos desc), then DQ mascots last
+      const ranked = [...gameState.mascots].sort((a, b) => {
+        if (a.finished && b.finished) return a.finishOrder - b.finishOrder;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        if (a.dq && !b.dq) return 1;
+        if (!a.dq && b.dq) return -1;
+        return b.pos - a.pos;
+      });
+
+      ranked.forEach((m, idx) => {
+        m.finalRank = m.dq ? 4 : idx + 1;
+      });
+
+      const sideBetPassed = gameState.sideBet.check(gameState);
+      const payoutSummaries = [];
+
+      gameState.players.forEach(player => {
+        let raceDelta = 0;
+        const ticketDetails = player.tickets.map(t => {
+          let amount = 0;
+          if (t.category === "MASCOT") {
+            const m = ranked.find(x => x.id === t.target);
+            const rank = m ? m.finalRank : 4;
+            if (t.side === "SAFE") {
+              amount = rank === 1 ? 10 : rank === 2 ? 7 : rank === 3 ? 5 : 0;
+            } else {
+              amount = rank === 1 ? 18 : rank === 2 ? 4 : rank === 3 ? 0 : -4;
+            }
+          } else if (t.category === "SIDE") {
+            const won = (t.target === "YES" && sideBetPassed) || (t.target === "NO" && !sideBetPassed);
+            if (t.side === "SAFE") {
+              amount = won ? 8 : 0;
+            } else {
+              amount = won ? 16 : -6;
+            }
+          }
+
+          if (t.isDouble) amount *= 2;
+          raceDelta += amount;
+          return {
+            title: t.title,
+            side: t.side,
+            isDouble: t.isDouble,
+            amount
+          };
+        });
+
+        // Bankroll cannot go below $0
+        player.cash = Math.max(0, player.cash + raceDelta);
+        payoutSummaries.push({
+          playerId: player.id,
+          playerName: player.name,
+          raceDelta,
+          newCash: player.cash,
+          tickets: ticketDetails
+        });
+      });
+
+      gameState.phase = "RESULTS";
+      gameState.lastRacePayouts = payoutSummaries;
+      gameState.sideBetOutcome = sideBetPassed;
+      await syncGameState();
+    }
+
+    window.proceedAfterResults = async () => {
+      SFX.click();
+      if (gameState.raceNumber >= gameState.maxRaces) {
+        gameState.status = "FINISHED";
+        await syncGameState();
+        renderFinalSummary();
+        return;
+      }
+
+      // Advance to Next Race
+      gameState.raceNumber += 1;
+      gameState.phase = "BETTING";
+      gameState.mascots = createFreshMascots();
+      gameState.trackBackWall = 0;
+      gameState.sideBet = SIDE_BETS_POOL[(gameState.raceNumber - 1) % SIDE_BETS_POOL.length];
+      gameState.publicDeck = buildBasePublicDeck(gameState.players.length);
+      gameState.raceDeck = [];
+      gameState.burnedCount = 0;
+      gameState.ticketsPool = buildBettingTicketsPool(gameState.players.length);
+      // Rotate draft starting player each race
+      const rotatedPlayers = [...gameState.players];
+      rotatedPlayers.push(rotatedPlayers.shift());
+      gameState.players = rotatedPlayers;
+      gameState.draftOrder = buildSnakeDraftOrder(gameState.players.length);
+      gameState.draftStep = 0;
+      gameState.raceStats = { fallenMascots: [], turnedAroundMascots: [] };
+      gameState.lastFlippedCard = null;
+      gameState.commentary = [];
+      gameState.players.forEach(p => {
+        p.tickets = [];
+        p.selectedSecretCardId = null;
+      });
+
+      await syncGameState();
+      triggerBotTurnIfNeeded();
+    };
+
+    // =========================================================================
+    // 10. SMART AI BOT ENGINE
+    // =========================================================================
+    function triggerBotTurnIfNeeded() {
+      if (!gameState || gameState.phase !== "BETTING") return;
+      if (appMode === "ONLINE" && gameState.players[0].id !== myPlayerId) return;
+
+      const activeIdx = gameState.draftOrder[gameState.draftStep];
+      const activePlayer = gameState.players[activeIdx];
+      if (activePlayer && activePlayer.isBot) {
+        setTimeout(async () => {
+          if (!gameState || gameState.phase !== "BETTING") return;
+          const pick = chooseSmartBotTicket(activePlayer);
+          if (pick) {
+            await executeDraftForPlayer(activePlayer.id, pick.ticketId, pick.side);
+            triggerBotTurnIfNeeded();
+          }
+        }, 650);
+      }
+    }
+
+    function chooseSmartBotTicket(bot) {
+      const available = gameState.ticketsPool.filter(t => !t.claimedBy);
+      if (available.length === 0) return null;
+
+      // Score each mascot based on visible positive movement in publicDeck
+      const scores = { hurley: 0, gobbler: 0, dangle: 0, mum: 0 };
+      gameState.publicDeck.forEach(c => {
+        if (scores[c.mascot] !== undefined) {
+          if (c.type === "MOVE") scores[c.mascot] += c.value;
+          if (c.type === "STAR") scores[c.mascot] += 3;
+          if (c.type === "FALL" || c.type === "TURN") scores[c.mascot] -= 2;
+        }
+      });
+
+      // Pick highest-scoring available mascot ticket or side bet
+      let bestTicket = available[0];
+      let bestScore = -999;
+      available.forEach(t => {
+        let sc = Math.random() * 2;
+        if (t.category === "MASCOT") sc += scores[t.target] || 0;
+        else sc += 2.5;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestTicket = t;
+        }
+      });
+
+      const side = (bestScore >= 4.5 && bot.cash >= 6) ? "RISK" : "SAFE";
+      return { ticketId: bestTicket.id, side };
+    }
+
+    function chooseSmartBotSecretCard(bot) {
+      // Favor cards that boost mascots the bot bet on, or hurt others
+      const betTargets = bot.tickets.filter(t => t.category === "MASCOT").map(t => t.target);
+      let bestCard = bot.hand[0];
+      let bestScore = -99;
+
+      bot.hand.forEach(c => {
+        let sc = 0;
+        const isOurMascot = betTargets.includes(c.mascot);
+        if (isOurMascot && (c.type === "MOVE" || c.type === "STAR" || c.type === "RECOVER")) sc += 5;
+        if (!isOurMascot && (c.type === "FALL" || c.type === "TURN")) sc += 4;
+        if (c.type === "ALL_SURGE" && betTargets.length > 0) sc += 3;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestCard = c;
+        }
+      });
+      return bestCard.id;
+    }
+
+    // =========================================================================
+    // 11. UI RENDERING ENGINE
+    // =========================================================================
+    function showView(viewId) {
+      ["lobbyView", "waitingRoomView", "gameBoardView", "finalSummaryView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function updateModeBadge(text) {
+      const badge = document.getElementById("modeBadge");
+      badge.classList.remove("hidden");
+      document.getElementById("modeBadgeText").textContent = text;
+    }
+
+    function renderAll() {
+      if (!gameState) return;
+      if (gameState.status === "FINISHED") {
+        renderFinalSummary();
+        return;
+      }
+
+      renderTopScoreboard();
+      renderRacetrack();
+
+      // Toggle Phase Panels
+      document.getElementById("bettingPhasePanel").classList.toggle("hidden", gameState.phase !== "BETTING");
+      document.getElementById("secretCardPanel").classList.toggle("hidden", gameState.phase !== "SECRET_CARD");
+      document.getElementById("raceLivePanel").classList.toggle("hidden", gameState.phase !== "RACING");
+      document.getElementById("resultsPhasePanel").classList.toggle("hidden", gameState.phase !== "RESULTS");
+
+      if (gameState.phase === "BETTING") renderBettingPanel();
+      if (gameState.phase === "SECRET_CARD") renderSecretCardPanel();
+      if (gameState.phase === "RACING") renderRacingPanel();
+      if (gameState.phase === "RESULTS") renderResultsPanel();
+    }
+
+    function renderTopScoreboard() {
+      document.getElementById("raceNumberBadge").textContent = `RACE ${gameState.raceNumber} / ${gameState.maxRaces}`;
+      const deckSize = gameState.phase === "RACING" ? gameState.raceDeck.length : gameState.publicDeck.length;
+      document.getElementById("deckCounterBadge").textContent = `Deck: ${deckSize}`;
+
+      const phaseMap = {
+        BETTING: "PHASE 1: BETTING DRAFT",
+        SECRET_CARD: "PHASE 2: SECRET CARD",
+        RACING: "PHASE 3: LIVE RACE!",
+        RESULTS: "PHASE 4: PAYOUTS"
+      };
+      document.getElementById("phaseTitleText").textContent = phaseMap[gameState.phase] || "";
+
+      const activeDraftPlayer = gameState.phase === "BETTING"
+        ? gameState.players[gameState.draftOrder[gameState.draftStep]]
+        : null;
+
+      const hintEl = document.getElementById("phaseActionHint");
+      if (gameState.phase === "BETTING" && activeDraftPlayer) {
+        hintEl.textContent = activeDraftPlayer.id === myPlayerId ? "🔥 YOUR DRAFT PICK!" : `⏳ ${activeDraftPlayer.name} drafting...`;
+      } else if (gameState.phase === "SECRET_CARD") {
+        const me = gameState.players.find(p => p.id === myPlayerId);
+        hintEl.textContent = me && !me.selectedSecretCardId ? "🃏 Pick 1 Secret Card!" : "⏳ Waiting for others...";
+      } else if (gameState.phase === "RACING") {
+        hintEl.textContent = "🏁 Eyes on the Track!";
+      } else {
+        hintEl.textContent = "💰 Cash Settled!";
+      }
+
+      // Render Player Scorecards
+      const sb = document.getElementById("playersScoreboard");
+      sb.innerHTML = gameState.players.map((p, idx) => {
+        const isCurrentDrafter = activeDraftPlayer && activeDraftPlayer.id === p.id;
+        return `
+          <div class="rounded-2xl p-3 border ${isCurrentDrafter ? 'bg-amber-950/80 border-amber-400 ring-2 ring-amber-400/40' : 'bg-slate-900/85 border-slate-700/80'} flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-xs sm:text-sm truncate ${p.id === myPlayerId ? 'text-amber-300' : 'text-white'}">
+                ${p.name} ${p.id === myPlayerId ? '(You)' : ''}
+              </span>
+              <span class="font-arcade text-sm sm:text-base text-emerald-400">$${p.cash}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1.5 min-h-[20px]">
+              ${p.tickets.length === 0 ? '<span class="text-[10px] text-slate-500 italic">No tickets yet</span>' : ''}
+              ${p.tickets.map(t => `
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${t.side === 'RISK' ? 'bg-rose-500/30 text-rose-200 border border-rose-500/50' : 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'}">
+                  ${t.title.split(' ')[0]} ${t.side === 'RISK' ? '🔥' : '🛡️'}${t.isDouble ? ' 2X' : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRacetrack() {
+      // Update Side Bet Bar
+      document.getElementById("activeSideBetText").textContent = gameState.sideBet.text;
+      const sbObj = SIDE_BETS_POOL.find(s => s.id === gameState.sideBet.id) || SIDE_BETS_POOL[0];
+      document.getElementById("sideBetLiveStatus").textContent = sbObj.liveStatus(gameState);
+
+      document.getElementById("trackShortenNotice").classList.toggle("hidden", gameState.trackBackWall === 0);
+
+      const container = document.getElementById("racetrackContainer");
+      // Build 4 lanes x 13 columns (0 = Start, 1..11 = Track, 12 = Finish)
+      let gridHTML = `<div class="grid grid-cols-13 gap-1" style="grid-template-columns: 72px repeat(11, minmax(46px, 1fr)) 68px;">`;
+
+      // Header Row
+      gridHTML += `<div class="text-center font-arcade text-[10px] text-emerald-300 py-1">START</div>`;
+      for (let col = 1; col <= 11; col++) {
+        const isStar = STAR_SPACES.includes(col);
+        const collapsed = col < gameState.trackBackWall;
+        gridHTML += `
+          <div class="text-center font-mono-code text-[10px] font-extrabold py-1 rounded ${collapsed ? 'bg-rose-950 text-rose-400 line-through' : isStar ? 'text-amber-300 bg-amber-400/15' : 'text-emerald-200/70'}">
+            ${isStar ? '⭐' + col : col}
+          </div>`;
+      }
+      gridHTML += `<div class="text-center font-arcade text-[10px] text-amber-300 py-1">FINISH</div>`;
+
+      // 4 Lanes
+      for (let lane = 0; lane < 4; lane++) {
+        // Start cell (0)
+        const startCollapsed = gameState.trackBackWall > 0;
+        gridHTML += `<div class="h-16 rounded-xl border ${startCollapsed ? 'bg-rose-950/60 border-rose-700' : 'bg-emerald-950/90 border-emerald-700/60'} flex items-center justify-center relative">
+          <span class="text-[9px] font-arcade text-emerald-600/60">LANE ${lane + 1}</span>
+        </div>`;
+
+        // Spaces 1..11
+        for (let col = 1; col <= 11; col++) {
+          const isStar = STAR_SPACES.includes(col);
+          const collapsed = col < gameState.trackBackWall;
+          gridHTML += `
+            <div class="h-16 rounded-xl border ${collapsed ? 'bg-rose-950/70 border-rose-600/60' : isStar ? 'star-tile border-amber-400/50' : 'bg-emerald-950/50 border-emerald-700/40'} flex items-center justify-center relative">
+              ${isStar && !collapsed ? '<span class="text-amber-400/35 text-xl">★</span>' : ''}
+            </div>
+          `;
+        }
+
+        // Finish cell (12)
+        gridHTML += `<div class="h-16 rounded-xl checkered-finish border-2 border-amber-400 flex items-center justify-center relative shadow-inner"></div>`;
+      }
+      gridHTML += `</div>`;
+
+      // Overlay Mascot Tokens positioned smoothly via percentages
+      let tokensHTML = `<div class="absolute inset-0 pointer-events-none">`;
+      gameState.mascots.forEach(m => {
+        // Calculate horizontal percentage based on col 0..12
+        const clampedPos = Math.max(0, Math.min(12, m.pos));
+        const leftPercent = ((clampedPos + 0.5) / 13) * 100;
+        // Top percentage based on lane 0..3 (accounting for header row height ~28px)
+        const topPx = 34 + m.lane * 68;
+
+        const statusBadges = [];
+        if (m.fallen) statusBadges.push(`<span class="px-1 rounded bg-rose-600 text-[9px] font-bold">😵</span>`);
+        if (m.facing === -1) statusBadges.push(`<span class="px-1 rounded bg-amber-500 text-slate-950 text-[9px] font-bold">⬅️</span>`);
+        if (m.dq) statusBadges.push(`<span class="px-1 rounded bg-black text-rose-400 border border-rose-500 text-[9px] font-arcade">DQ</span>`);
+        if (m.finished) statusBadges.push(`<span class="px-1 rounded bg-amber-400 text-slate-950 text-[9px] font-arcade">#${m.finishOrder}</span>`);
+
+        tokensHTML += `
+          <div class="mascot-token absolute -translate-x-1/2 flex flex-col items-center z-20 ${m.dq ? 'opacity-45 grayscale' : ''}"
+               style="left: ${leftPercent}%; top: ${topPx}px;">
+            <div class="w-11 h-11 rounded-2xl ${m.bg} border-2 ${m.border} shadow-lg flex items-center justify-center text-2xl ${gameState.phase === 'RACING' && !m.fallen && !m.dq && !m.finished ? 'mascot-running' : ''} ${m.fallen ? 'rotate-90' : ''} ${m.facing === -1 ? '-scale-x-100' : ''}">
+              ${m.emoji}
+            </div>
+            <div class="flex items-center gap-0.5 -mt-1.5">
+              <span class="px-1.5 py-0.2 rounded bg-slate-950/90 text-[9px] font-extrabold text-white border border-slate-700">${m.name}</span>
+              ${statusBadges.join('')}
+            </div>
+          </div>
+        `;
+      });
+      tokensHTML += `</div>`;
+
+      container.innerHTML = gridHTML + tokensHTML;
+    }
+
+    function renderBettingPanel() {
+      // Public Deck Grid
+      const deckGrid = document.getElementById("publicDeckGrid");
+      deckGrid.innerHTML = gameState.publicDeck.map(c => {
+        const mInfo = MASCOTS.find(m => m.id === c.mascot);
+        return `
+          <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-2 text-center">
+            <div class="text-base">${mInfo ? mInfo.emoji : '🟢'}</div>
+            <div class="text-[10px] font-bold text-slate-200 truncate">${c.label}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Race 3 Double Notice
+      document.getElementById("race3DoubleNotice").classList.toggle("hidden", gameState.raceNumber !== 3);
+
+      const activeIdx = gameState.draftOrder[gameState.draftStep];
+      const activePlayer = gameState.players[activeIdx];
+      const isMyTurn = activePlayer && activePlayer.id === myPlayerId;
+
+      document.getElementById("draftTurnBanner").innerHTML = isMyTurn
+        ? `<span class="text-amber-300 font-extrabold">👉 It's YOUR turn to draft a ticket! Toggle Safe/Risk above and click a slip.</span>`
+        : `<span>Waiting for <strong class="text-white">${activePlayer ? activePlayer.name : ""}</strong> to draft (Pick ${gameState.draftStep + 1} of ${gameState.draftOrder.length})...</span>`;
+
+      // Available Betting Slips
+      const grid = document.getElementById("availableTicketsGrid");
+      grid.innerHTML = gameState.ticketsPool.map(t => {
+        const claimedPlayer = t.claimedBy ? gameState.players.find(p => p.id === t.claimedBy) : null;
+        const isRisk = selectedTicketSide === "RISK";
+
+        if (claimedPlayer) {
+          return `
+            <div class="rounded-2xl bg-slate-800/50 border border-slate-700/60 p-3.5 opacity-55 flex flex-col justify-between">
+              <div class="font-arcade text-sm text-slate-400">${t.title}</div>
+              <div class="mt-2 text-xs font-bold text-amber-300">
+                ✓ Claimed by ${claimedPlayer.name} (${t.side})
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <button onclick="window.draftTicket('${t.id}')" ${!isMyTurn ? 'disabled' : ''}
+            class="betting-ticket ${isRisk ? 'risk-mode' : ''} rounded-2xl p-3.5 text-left flex flex-col justify-between disabled:opacity-60 disabled:cursor-not-allowed">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-arcade text-sm sm:text-base">${t.title}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-arcade ${isRisk ? 'bg-rose-500 text-white' : 'bg-emerald-600 text-white'}">
+                ${isRisk ? '🔥 RISK' : '🛡️ SAFE'}
+              </span>
+            </div>
+            <p class="text-xs font-bold mt-2 ${isRisk ? 'text-rose-200' : 'text-slate-700'}">
+              ${isRisk ? t.riskDesc : t.safeDesc}
+            </p>
+            <div class="mt-2.5 pt-2 border-t ${isRisk ? 'border-rose-800/70 text-rose-300' : 'border-slate-300 text-emerald-700'} text-[11px] font-extrabold">
+              ${isMyTurn ? 'Click to Draft Ticket →' : 'Waiting for turn...'}
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSecretCardPanel() {
+      const me = gameState.players.find(p => p.id === myPlayerId);
+      const readyCount = gameState.players.filter(p => !!p.selectedSecretCardId).length;
+      document.getElementById("secretSubmittedStatus").textContent = `${readyCount} / ${gameState.players.length} Players Ready`;
+
+      const handGrid = document.getElementById("playerSecretHandGrid");
+      if (!me) return;
+
+      handGrid.innerHTML = me.hand.map(c => {
+        const mInfo = MASCOTS.find(m => m.id === c.mascot);
+        const isSelected = me.selectedSecretCardId === c.id;
+        return `
+          <button onclick="window.selectSecretCard('${c.id}')" ${me.selectedSecretCardId ? 'disabled' : ''}
+            class="rounded-2xl p-4 border-2 text-center transition transform hover:-translate-y-1 ${isSelected ? 'bg-purple-900 border-amber-400 ring-2 ring-amber-400' : 'bg-slate-800 hover:bg-slate-750 border-purple-500/40'}">
+            <div class="text-3xl mb-1">${mInfo ? mInfo.emoji : '🟢'} ${c.icon}</div>
+            <div class="font-arcade text-sm text-white">${mInfo ? mInfo.name : 'ALL MASCOTS'}</div>
+            <div class="text-xs font-bold text-purple-300 mt-0.5">${c.label}</div>
+            <div class="mt-3 text-[11px] font-extrabold ${isSelected ? 'text-amber-300' : 'text-slate-400'}">
+              ${isSelected ? '✓ SHUFFLED INTO DECK' : 'Select Card'}
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderRacingPanel() {
+      document.getElementById("burnedCardsBadge").textContent = `🔥 ${gameState.burnedCount} Cards Burned`;
+      document.getElementById("cardsRemainingBadge").textContent = `${gameState.raceDeck.length} Cards Left`;
+
+      const spotlight = document.getElementById("currentFlippedCardDisplay");
+      const c = gameState.lastFlippedCard;
+      if (c) {
+        const mInfo = MASCOTS.find(m => m.id === c.mascot);
+        spotlight.innerHTML = `
+          <div class="shake-card">
+            <div class="text-4xl mb-1">${mInfo ? mInfo.emoji : '🟢'} ${c.icon}</div>
+            <div class="font-arcade text-lg text-amber-300">${mInfo ? mInfo.name.toUpperCase() : 'ALL MASCOTS'}</div>
+            <div class="text-sm font-extrabold text-white mt-0.5">${c.label}</div>
+            ${c.addedBy ? `<div class="mt-2 inline-block px-2 py-0.5 rounded bg-purple-500/30 text-purple-200 text-[10px] font-bold">🤫 Secret card by ${c.addedBy}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const logEl = document.getElementById("raceCommentaryLog");
+      logEl.innerHTML = gameState.commentary.map((line, idx) => `
+        <div class="px-3 py-1.5 rounded-xl ${idx === 0 ? 'bg-emerald-900/70 border border-emerald-500/50 text-white font-bold' : 'bg-slate-900/60 text-slate-300'}">
+          ${line}
+        </div>
+      `).join("");
+    }
+
+    function renderResultsPanel() {
+      document.getElementById("resultsHeaderTitle").textContent = `RACE ${gameState.raceNumber} OFFICIAL PAYOUTS`;
+      const btn = document.getElementById("nextRaceBtn");
+      btn.textContent = gameState.raceNumber >= gameState.maxRaces ? "🏆 VIEW FINAL CHAMPION →" : `🚦 START RACE ${gameState.raceNumber + 1} →`;
+
+      // Podium list
+      const ranked = [...gameState.mascots].sort((a, b) => (a.finalRank || 4) - (b.finalRank || 4));
+      document.getElementById("podiumResultsList").innerHTML = ranked.map(m => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="font-arcade text-xs ${m.dq ? 'text-rose-400' : 'text-amber-300'}">${m.dq ? 'DQ' : '#' + m.finalRank}</span>
+            <span class="text-lg">${m.emoji}</span>
+            <span class="font-bold text-sm text-white">${m.name}</span>
+          </div>
+          <span class="text-xs text-slate-400 font-semibold">${m.dq ? 'Disqualified' : m.finished ? 'Finished!' : 'Space ' + m.pos}</span>
+        </div>
+      `).join("");
+
+      // Side Bet Result
+      const passed = gameState.sideBetOutcome;
+      document.getElementById("sideBetResultBox").innerHTML = `
+        <p class="text-xs text-slate-300 mb-2">${gameState.sideBet.text}</p>
+        <div class="inline-block px-3 py-1 rounded-lg font-arcade text-xs ${passed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+          OUTCOME: ${passed ? '✅ YES (TRUE)' : '❌ NO (FALSE)'}
+        </div>
+      `;
+
+      // Player Payout Cards
+      document.getElementById("playerPayoutsGrid").innerHTML = gameState.lastRacePayouts.map(p => `
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <span class="font-bold text-sm text-white">${p.playerName}</span>
+            <span class="font-arcade text-xs ${p.raceDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+              ${p.raceDelta >= 0 ? '+$' + p.raceDelta : '-$' + Math.abs(p.raceDelta)}
+            </span>
+          </div>
+          <div class="space-y-1">
+            ${p.tickets.map(t => `
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-300">${t.title} (${t.side}${t.isDouble ? ' 2X' : ''})</span>
+                <span class="font-bold ${t.amount >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${t.amount >= 0 ? '+$' + t.amount : '-$' + Math.abs(t.amount)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="pt-1.5 border-t border-slate-800 flex items-center justify-between text-xs font-extrabold">
+            <span class="text-slate-400">New Bankroll:</span>
+            <span class="text-amber-300 font-arcade text-sm">$${p.newCash}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderFinalSummary() {
+      showView("finalSummaryView");
+      SFX.finish();
+      const sorted = [...gameState.players].sort((a, b) => b.cash - a.cash);
+      const champ = sorted[0];
+      document.getElementById("grandWinnerTitle").textContent = `CHAMPION: ${champ.name.toUpperCase()}!`;
+
+      const epilogues = [
+        "Bought a golden hot-dog yacht and retired to Mascot Island! 🛥️🌭",
+        "Opened a moderately successful stadium pretzel stand! 🥨",
+        "Now works part-time sweeping turf in Lane 3 to pay off Risk tickets! 🧹",
+        "Banned from the stadium betting booth for yelling at a foam fish! 🐟🚫"
+      ];
+
+      document.getElementById("finalLeaderboardGrid").innerHTML = sorted.map((p, idx) => `
+        <div class="rounded-2xl p-4 border ${idx === 0 ? 'bg-amber-950/60 border-amber-400' : 'bg-slate-900/90 border-slate-700'} flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-arcade text-base ${idx === 0 ? 'text-amber-300' : 'text-slate-300'}">#${idx + 1} ${p.name}</span>
+            <span class="font-arcade text-xl text-emerald-400">$${p.cash}</span>
+          </div>
+          <p class="text-xs text-slate-300 italic">"${epilogues[Math.min(idx, epilogues.length - 1)]}"</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 12. MODALS & GITHUB EXPORT HELPER
+    // =========================================================================
+    window.openRulesModal = () => {
+      SFX.click();
+      document.getElementById("rulesModal").classList.remove("hidden");
+    };
+    window.openDeployModal = () => {
+      SFX.click();
+      document.getElementById("deployModal").classList.remove("hidden");
+    };
+    window.closeModal = (id) => {
+      SFX.click();
+      document.getElementById(id).classList.add("hidden");
+    };
+    window.copyFullSourceForGitHub = () => {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const tmp = document.createElement("textarea");
+      tmp.value = htmlContent;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+      SFX.draft();
+      const toast = document.getElementById("copyConfirmToast");
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    };
+  </script>
+</body>
+</html>
