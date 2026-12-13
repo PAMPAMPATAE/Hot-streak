@@ -2,8 +2,6 @@
 :root {
   --bg-top: #1e293b;
   --bg-bottom: #090d16;
-  --panel-bg: rgba(15, 23, 42, 0.92);
-  --panel-border: #1e293b;
   --star-glow: rgba(250, 204, 21, 0.25);
 }
 
@@ -14,7 +12,6 @@ body {
   min-height: 100vh;
 }
 
-/* Track & Star Spaces */
 .track-cell {
   position: relative;
   min-height: 54px;
@@ -38,7 +35,6 @@ body {
   border-color: rgba(251, 191, 36, 0.85);
 }
 
-/* Mascot Token & Clear Status Indicators */
 .mascot-token {
   position: relative;
   display: inline-flex;
@@ -58,25 +54,21 @@ body {
   transition: transform 0.28s ease;
 }
 
-/* Facing Backward (Turned Back) */
 .mascot-token.facing-back .mascot-avatar-emoji {
   transform: scaleX(-1);
 }
 
-/* Fallen Down (Needs Recovery Card to Stand Up) */
 .mascot-token.is-fallen {
   transform: rotate(90deg) scale(0.92);
   border: 2px dashed #fb923c;
   box-shadow: 0 0 14px rgba(251, 146, 60, 0.55);
 }
 
-/* Disqualified (DQ) */
 .mascot-token.is-dq {
   opacity: 0.3;
   filter: grayscale(100%);
 }
 
-/* Clear Status Badges on Each Lane */
 .status-pill {
   display: inline-flex;
   align-items: center;
