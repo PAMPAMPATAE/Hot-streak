@@ -1333,7 +1333,7 @@
 
     function checkRaceCompletion(state, logs) {
       const activeRemaining = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
-      if (activeRemaining.length === 0) {
+      if (activeRemaining.length <= 1) {
         finalizeRaceWithStandings(state, logs);
       }
     }
