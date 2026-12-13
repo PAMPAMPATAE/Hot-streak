@@ -251,28 +251,17 @@
               <div id="betting-tickets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
 
-            <!-- Step 2: 12 Side Bet Cards (YES / NO) -->
+            <!-- Step 2: Single Random Side Bet Card per Round (YES / NO) -->
             <div id="side-bet-section" class="pt-4 border-t border-slate-800 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h4 id="step2-title" class="text-xs font-black uppercase tracking-wide text-sky-300">
-                    ขั้นที่ 2: เลือกการ์ดเดิมพัน 1 ใบ และเลือกฝั่ง YES หรือ NO
-                  </h4>
-                  <p class="text-[11px] text-slate-400">หากเงื่อนไขเกิดขึ้นระหว่างแข่ง จะพลิกการ์ดเป็นฝั่ง YES (จ่าย $4 / รอบ 3 คูณ 2 เป็น $8) หากไม่เกิดฝั่ง NO จ่าย $3 (คูณ 2 เป็น $6)</p>
-                </div>
-                <div class="flex rounded-lg bg-slate-950 p-1 border border-slate-700">
-                  <button id="btn-yn-yes" onclick="setYesNoChoice('YES')" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">
-                    ✅ เลือกฝั่ง YES
-                  </button>
-                  <button id="btn-yn-no" onclick="setYesNoChoice('NO')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">
-                    ❌ เลือกฝั่ง NO
-                  </button>
-                </div>
+              <div>
+                <h4 id="step2-title" class="text-xs font-black uppercase tracking-wide text-sky-300">
+                  ขั้นที่ 2: ทายผลการ์ดเดิมพันประจำรอบนี้ (เลือก YES หรือ NO)
+                </h4>
+                <p class="text-[11px] text-slate-400">สุ่มเปิดการ์ดเดิมพัน 1 ใบต่อรอบ • หากเงื่อนไขเกิดระหว่างแข่งพลิกเป็น YES (จ่าย $4 / รอบ 3 คูณ 2 = $8) หากไม่เกิดฝั่ง NO จ่าย $3 (คูณ 2 = $6)</p>
               </div>
 
-              <div id="side-bet-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
+              <div id="active-side-bet-box"></div>
             </div>
-          </div>
 
           <!-- PHASE 2: LIVE RACING -->
           <div id="panel-racing" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -419,7 +408,6 @@
     let roomCode = null;
     let unsubscribeRoom = null;
     let localState = null;
-    let selectedYesNoChoice = 'YES';
     let autoRaceTimer = null;
 
     // 4 Mascots: หมู (Pink), หมา (Green), แมว (Blue), ไก่ (Yellow)
@@ -584,7 +572,8 @@
       const reserveDeck = full53.slice(visibleCount);
 
       const tickets = generateTicketsPool();
-      const sideBetCards = generateSideBetCards();
+      const allSideBets = generateSideBetCards();
+      const activeSideBet = shuffleArray(allSideBets)[0]; // Random 1 card per round
 
       const offset = (raceNum - 1) % state.players.length;
       const rotatedPlayers = [
@@ -625,7 +614,7 @@
         raceDeck: [],
         discardPile: [],
         tickets,
-        sideBetCards,
+        sideBetCards: [activeSideBet],
         draftOrder,
         draftIndex: 0,
         draftSubStep: 'TICKET', // 'TICKET' then 'SIDE_BET' per turn in 1->N then N->1
@@ -758,20 +747,7 @@
       return gameMode === 'local' ? 'human_1' : currentUser?.uid;
     }
 
-    // ==================== STEP 1 TICKET -> STEP 2 YES/NO CARD ====================
-    window.setYesNoChoice = function(yn) {
-      selectedYesNoChoice = yn;
-      const btnYes = document.getElementById('btn-yn-yes');
-      const btnNo = document.getElementById('btn-yn-no');
-      if (yn === 'YES') {
-        btnYes.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition';
-        btnNo.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
-      } else {
-        btnNo.className = 'px-3 py-1 rounded-md text-xs font-bold bg-rose-500 text-white transition';
-        btnYes.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
-      }
-    };
-
+   // ==================== STEP 1 TICKET -> STEP 2 YES/NO ON SINGLE CARD ====================
     window.pickMascotTicket = async function(ticketId) {
       if (!localState || localState.phase !== 'DRAFT_AND_INSERT') return;
       const myId = getMyId();
@@ -800,29 +776,24 @@
       });
     };
 
-    window.pickSideBetCard = async function(sideBetId) {
+    window.chooseSingleSideBetYN = async function(ynChoice) {
       if (!localState || localState.phase !== 'DRAFT_AND_INSERT') return;
       const myId = getMyId();
       if (localState.draftOrder[localState.draftIndex] !== myId) return;
       if (localState.draftSubStep !== 'SIDE_BET') return;
 
-      const sb = localState.sideBetCards.find(s => s.id === sideBetId);
-      if (!sb || sb.claimedBy) return;
-
-      const updatedSideBets = localState.sideBetCards.map(s =>
-        s.id === sideBetId ? { ...s, claimedBy: myId, chosenYN: selectedYesNoChoice } : s
-      );
+      const sb = localState.sideBetCards[0];
+      if (!sb) return;
 
       const updatedPlayers = localState.players.map(p =>
         p.id === myId
-          ? { ...p, sideBets: [...(p.sideBets || []), { sideBetId, title: sb.title, chosenYN: selectedYesNoChoice }] }
+          ? { ...p, sideBets: [...(p.sideBets || []), { sideBetId: sb.id, title: sb.title, chosenYN: ynChoice }] }
           : p
       );
 
       const nextIndex = localState.draftIndex + 1;
       const nextState = checkIfReadyToRace({
         ...localState,
-        sideBetCards: updatedSideBets,
         players: updatedPlayers,
         draftIndex: nextIndex,
         draftSubStep: 'TICKET'
@@ -889,12 +860,14 @@
           state.tickets = state.tickets.map(t => t.id === chosen.id ? { ...t, claimedBy: drafter.id, chosenSide: side } : t);
           state.players = state.players.map(p => p.id === drafter.id ? { ...p, tickets: [...p.tickets, { ticketId: chosen.id, mascotId: chosen.mascotId, side }] } : p);
           state.draftSubStep = 'SIDE_BET';
-        } else {
-          const availableSB = state.sideBetCards.filter(s => !s.claimedBy);
-          const chosenSB = availableSB[0];
+       } else {
+          const activeSB = state.sideBetCards[0];
           const yn = Math.random() > 0.5 ? 'YES' : 'NO';
-          state.sideBetCards = state.sideBetCards.map(s => s.id === chosenSB.id ? { ...s, claimedBy: drafter.id, chosenYN: yn } : s);
-          state.players = state.players.map(p => p.id === drafter.id ? { ...p, sideBets: [...(p.sideBets || []), { sideBetId: chosenSB.id, title: chosenSB.title, chosenYN: yn }] } : p);
+          state.players = state.players.map(p =>
+            p.id === drafter.id
+              ? { ...p, sideBets: [...(p.sideBets || []), { sideBetId: activeSB.id, title: activeSB.title, chosenYN: yn }] }
+              : p
+          );
           state.draftIndex += 1;
           state.draftSubStep = 'TICKET';
         }
@@ -1508,31 +1481,39 @@
         `;
       }).join('');
 
-      document.getElementById('side-bet-cards-grid').innerHTML = state.sideBetCards.map(sb => {
-        const owner = sb.claimedBy ? state.players.find(p => p.id === sb.claimedBy) : null;
-        const canPickSB = isSideBetStep && !sb.claimedBy;
+     const sb = state.sideBetCards[0];
+      const boxEl = document.getElementById('active-side-bet-box');
+      if (sb) {
+        const picksSummary = state.players
+          .filter(p => (p.sideBets || []).length > 0)
+          .map(p => {
+            const choices = p.sideBets.map(x => x.chosenYN).join(', ');
+            return `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-300">${p.name}: <strong class="text-amber-300">${choices}</strong></span>`;
+          }).join(' ');
 
-        return `
-          <div onclick="${canPickSB ? `pickSideBetCard('${sb.id}')` : ''}"
-            class="p-3 rounded-xl border transition ${
-              owner
-                ? 'bg-slate-950/50 border-slate-800 opacity-65 cursor-not-allowed'
-                : canPickSB
-                  ? 'bg-slate-950 border-sky-400/70 hover:border-sky-300 cursor-pointer card-hover'
-                  : 'bg-slate-950 border-slate-800 cursor-default'
-            }">
-            <div class="flex items-start justify-between gap-2">
-              <div class="text-xs font-bold text-white leading-snug">${sb.title}</div>
-              ${
-                owner
-                  ? `<span class="shrink-0 text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">${owner.name} (${sb.chosenYN})</span>`
-                  : `<span class="shrink-0 text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">YES/NO</span>`
-              }
+        boxEl.innerHTML = `
+          <div class="p-4 rounded-xl border ${isSideBetStep ? 'bg-sky-950/30 border-sky-400 ring-2 ring-sky-400/30' : 'bg-slate-950 border-slate-800'} space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">การ์ดเดิมพันประจำรอบนี้</span>
+                <div class="text-base font-black text-white mt-1">${sb.title}</div>
+                <p class="text-xs text-slate-400 mt-0.5">${sb.desc}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button ${isSideBetStep ? '' : 'disabled'} onclick="chooseSingleSideBetYN('YES')"
+                  class="px-4 py-2 rounded-xl font-black text-xs transition ${isSideBetStep ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                  ✅ ทาย YES
+                </button>
+                <button ${isSideBetStep ? '' : 'disabled'} onclick="chooseSingleSideBetYN('NO')"
+                  class="px-4 py-2 rounded-xl font-black text-xs transition ${isSideBetStep ? 'bg-rose-500 hover:bg-rose-400 text-white cursor-pointer shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                  ❌ ทาย NO
+                </button>
+              </div>
             </div>
-            <p class="text-[10px] text-slate-400 mt-1">${sb.desc}</p>
+            ${picksSummary ? `<div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5 items-center"><span class="text-[11px] text-slate-400">คำตอบที่เลือกแล้ว:</span> ${picksSummary}</div>` : ''}
           </div>
         `;
-      }).join('');
+      }
     }
 
     function renderRacingPanel(state) {
