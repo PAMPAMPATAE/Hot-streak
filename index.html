@@ -3,10 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (เปิดอิสระ • โพเดียมสด)</title>
+  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (สำรับแข่งจริง • แข่งครบอันดับ • ตัวเต็มชัดเจน)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .mascot-body-token {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 3px 6px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      user-select: none;
+    }
+    .mascot-body-figure {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 1.15rem;
+      line-height: 1;
+      font-weight: 900;
+      transition: transform 0.25s ease;
+    }
+    .mascot-body-token.facing-back .mascot-body-figure {
+      transform: scaleX(-1);
+    }
+    .mascot-body-token.is-fallen {
+      transform: rotate(90deg);
+      border: 2px dashed #fdba74;
+      box-shadow: 0 0 14px rgba(251, 146, 60, 0.65);
+    }
+    .mascot-dir-tag {
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      margin-top: 2px;
+      padding: 1px 4px;
+      border-radius: 9999px;
+      background: rgba(2, 6, 23, 0.72);
+      color: #f8fafc;
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-amber-500 selection:text-slate-950">
 
@@ -19,7 +61,7 @@
         </div>
         <div>
           <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-pink-300 via-emerald-300 to-yellow-300 bg-clip-text text-transparent">
-            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">เปิดการ์ดอิสระ • โพเดียมเรียลไทม์</span>
+            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">การ์ดเปิด+ลับ สับเผา 3 • แข่งครบทุกอันดับ</span>
           </h1>
           <p class="text-xs text-slate-400">สอดการ์ดลับ → ตั๋ว (1→N) → YES/NO (N→1) → แข่งเปิดการ์ดอิสระ</p>
         </div>
@@ -47,7 +89,7 @@
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl">
         <div class="text-center mb-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
-            🔒 ล็อกลำดับช่วงเตรียมตัว • ตอนแข่งเปิดการ์ดอิสระ • มีโพเดียมสด
+            🃏 การ์ดแข่ง = การ์ดเปิด + การ์ดลับ (สับแล้วเผา 3) • แข่งต่อจนครบอันดับ
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-white">เลือกโหมดการเล่น</h2>
           <p class="text-sm text-slate-400 mt-1">เล่นกับบอท AI (3–5 คน) หรือเล่นออนไลน์กับเพื่อนผ่าน Firebase (3–8 คน)</p>
@@ -204,7 +246,7 @@
             🏆 โพเดียมสดเรียลไทม์ (1st / 2nd / 3rd / 4th)
           </h3>
           <span class="text-[11px] text-slate-400">
-            DQ ตัวแรกตกที่ 4 ทันที • คิดอันดับตามระยะนำ/เข้าเส้นชัย/DQ
+            DQ ตัวแรกตกที่ 4 • เข้าเส้นชัยแล้วตัวที่เหลือแข่งต่อจนครบอันดับ
           </span>
         </div>
         <div id="live-podium-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -222,8 +264,8 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-            <span>🔥 เผาทิ้งลับ: <strong id="hud-burned-count" class="text-orange-400">3</strong> ใบ</span>
-            <span>🃏 กองเปิด: <strong id="hud-deck-count" class="text-white">0</strong> ใบ</span>
+            <span>🔥 เผาทิ้งกองแข่ง: <strong id="hud-burned-count" class="text-orange-400">3</strong> ใบ</span>
+            <span>🃏 กองแข่ง: <strong id="hud-deck-count" class="text-white">0</strong> ใบ</span>
             <span>♻️ กองทิ้ง: <strong id="hud-discard-count" class="text-sky-400">0</strong> ใบ</span>
           </div>
         </div>
@@ -240,15 +282,15 @@
           <!-- STEP 1: EVERYONE PICKS 1 SECRET CARD FROM HAND -->
           <div id="panel-insert-hand" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div>
-              <h3 class="text-base font-bold text-white">🃏 การ์ดตั้งต้นที่เปิดให้ดู (<span id="prep-visible-count">11</span> ใบ)</h3>
-              <p class="text-xs text-slate-400">ขั้นที่ 1: ทุกคนเลือกการ์ดลับบนมือ 1 ใบเพื่อแอบสอดเข้ากอง (ต้องรอให้ครบทุกคนก่อนจึงจะไปขั้นเลือกตั๋ว)</p>
+              <h3 class="text-base font-bold text-white">🃏 การ์ดที่สุ่มเปิดให้ดู (<span id="prep-visible-count">11</span> ใบ จากสำรับ 53 ใบ)</h3>
+              <p class="text-xs text-slate-400">ขั้นที่ 1: ทุกคนเลือกการ์ดลับบนมือ 1 ใบ (เมื่อเริ่มแข่งจะนำเฉพาะ "การ์ดเปิด + การ์ดลับ" มาสับและเผาทิ้ง 3 ใบ)</p>
             </div>
 
             <div id="visible-deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
 
             <div class="pt-4 border-t border-slate-800 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="text-sm font-bold text-amber-300">🤫 เลือกการ์ดลับบนมือ 1 ใบ</h4>
+                <h4 class="text-sm font-bold text-amber-300">🤫 เลือกการ์ดลับบนมือ 1 ใบ (สุ่มแจกคนละ 3 ใบ)</h4>
                 <span id="insertion-waiting-badge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   รอผู้เล่น...
                 </span>
@@ -262,7 +304,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-base font-bold text-white">🎟️ ขั้นที่ 2: เลือกตั๋วมาสคอตคนละ 1 ใบ (ลำดับ 1 → N)</h3>
-                <p class="text-xs text-slate-400">เลือกโหมด Safe หรือ Risk (Risk ได้เหรียญสูง แต่ถ้าที่ 3/DQ จะติดลบ!) • หยิบแล้วเหรียญของตัวนั้นจะลดลง</p>
+                <p class="text-xs text-slate-400">เลือกโหมด Safe หรือ Risk (Risk ได้เหรียญสูง แต่ถ้าที่ 3/4/DQ จะติดลบ!) • หยิบแล้วเหรียญของตัวนั้นจะลดลง</p>
               </div>
               <div id="ticket-turn-banner" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">
                 ตาของ: ...
@@ -322,7 +364,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-white">🎬 ขั้นที่ 4: การแข่งขัน (ทุกคนกดเปิดการ์ดได้อิสระ)</h3>
-                <p class="text-xs text-slate-400">ไม่ต้องรอผลัดตามลำดับ กดเปิดการ์ดทีละใบได้ทันทีจนจบการแข่งขัน</p>
+                <p class="text-xs text-slate-400">ใช้เฉพาะการ์ดเปิด + การ์ดลับ (สับแล้วเผาทิ้ง 3 ใบ) • ตัวที่เข้าเส้นชัยแล้วจะหยุดรอ ตัวอื่นแข่งต่อจนครบอันดับ</p>
               </div>
               <div class="flex items-center gap-2">
                 <button id="btn-draw-card" onclick="drawNextRaceCard()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
@@ -403,19 +445,19 @@
       </div>
       <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <p class="font-bold text-amber-300">ลำดับการเล่น:</p>
+          <p class="font-bold text-amber-300">การจัดสำรับแข่ง & ลำดับการเล่น:</p>
           <ol class="list-decimal pl-5 space-y-1 text-slate-300">
-            <li><strong>เลือกการ์ดลับบนมือ:</strong> ทุกคนเลือกการ์ด 1 ใบสอดเข้ากอง (รอจนครบทุกคน)</li>
+            <li><strong>สุ่มการ์ดเปิด & แจกมือ (คนละ 3 ใบ):</strong> ทุกคนเลือกการ์ดลับ 1 ใบ</li>
             <li><strong>เลือกตั๋วมาสคอต (1 → N):</strong> ผลัดกันเลือกตั๋วคนละ 1 ใบ</li>
             <li><strong>เลือกการ์ดเดิมพัน YES/NO (N → 1):</strong> ผลัดกันทายย้อนกลับคนละ 1 ใบ</li>
-            <li><strong>แข่งขันเปิดการ์ดอิสระ:</strong> ทุกคนสามารถกดเปิดการ์ดได้ทันทีโดยไม่ต้องรอคิว</li>
+            <li><strong>รวมการ์ดเปิด + การ์ดลับ สับแล้วเผา 3 ใบ:</strong> ใช้เฉพาะกองนี้เปิดแข่งอิสระ จนตัวที่เหลือแข่งครบอันดับ (ตัวที่เข้าเส้นชัยแล้วจะรอ ตัวอื่นแข่งต่อ)</li>
           </ol>
         </div>
 
         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
           <p class="font-bold text-rose-300">กติกา DQ & โพเดียม และ Risk ติดลบ:</p>
           <ul class="list-disc pl-5 space-y-1 text-slate-400">
-            <li><strong>ลำดับ DQ:</strong> ตัวที่ DQ ตัวแรกได้ <strong>อันดับ 4</strong>, ตัวถัดไปได้ <strong>อันดับ 3</strong>, ตัวถัดไปได้ <strong>อันดับ 2</strong> และตัวสุดท้ายที่เหลือเป็นผู้ชนะ <strong>อันดับ 1</strong> ทันทีโดยไม่ต้องรอเดินให้ถึงเส้นชัย</li>
+            <li><strong>ลำดับ DQ:</strong> ตัวที่ DQ ตัวแรกได้ <strong>อันดับ 4</strong>, ตัวถัดไปได้ <strong>อันดับ 3</strong>, ตัวถัดไปได้ <strong>อันดับ 2</strong></li>
             <li><strong>ตั๋ว Risk ใบแรก:</strong> ที่ 1 <strong>+$9</strong>, ที่ 2 <strong>+$5</strong>, ที่ 3/4/DQ <strong>-$3</strong></li>
             <li><strong>ตั๋ว Risk ใบที่สอง:</strong> ที่ 1 <strong>+$6</strong>, ที่ 2 <strong>+$3</strong>, ที่ 3/4/DQ <strong>-$2</strong></li>
             <li><strong>การ์ด YES/NO โหมด Risk:</strong> ทายถูก <strong>+$7</strong> (YES) หรือ <strong>+$6</strong> (NO), ทายผิด <strong>-$3</strong></li>
@@ -460,10 +502,10 @@
     let autoRaceTimer = null;
 
     const MASCOTS = [
-      { id: 'pig', name: 'หมู', emoji: '🐷', startPos: 0, swerveDir: 'right', color: 'from-pink-400 to-rose-500', labelColor: 'text-pink-300', badgeBg: 'bg-pink-500/15 text-pink-200 border-pink-500/40' },
-      { id: 'dog', name: 'หมา', emoji: '🐶', startPos: 0, swerveDir: 'right', color: 'from-emerald-400 to-green-600', labelColor: 'text-emerald-300', badgeBg: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40' },
-      { id: 'cat', name: 'แมว', emoji: '🐱', startPos: 0, swerveDir: 'left', color: 'from-sky-400 to-blue-600', labelColor: 'text-sky-300', badgeBg: 'bg-sky-500/15 text-sky-200 border-sky-500/40' },
-      { id: 'chicken', name: 'ไก่', emoji: '🐔', startPos: 0, swerveDir: 'left', color: 'from-yellow-300 to-amber-500', labelColor: 'text-yellow-300', badgeBg: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40' }
+      { id: 'pig', name: 'หมู', emoji: '🐷', bodyIcon: '🐽🐷', startPos: 0, swerveDir: 'right', color: 'from-pink-400 to-rose-500', labelColor: 'text-pink-300', badgeBg: 'bg-pink-500/15 text-pink-200 border-pink-500/40' },
+      { id: 'dog', name: 'หมา', emoji: '🐶', bodyIcon: '🦴🐶', startPos: 0, swerveDir: 'right', color: 'from-emerald-400 to-green-600', labelColor: 'text-emerald-300', badgeBg: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40' },
+      { id: 'cat', name: 'แมว', emoji: '🐱', bodyIcon: '🐾🐱', startPos: 0, swerveDir: 'left', color: 'from-sky-400 to-blue-600', labelColor: 'text-sky-300', badgeBg: 'bg-sky-500/15 text-sky-200 border-sky-500/40' },
+      { id: 'chicken', name: 'ไก่', emoji: '🐔', bodyIcon: '🪶🐔', startPos: 0, swerveDir: 'left', color: 'from-yellow-300 to-amber-500', labelColor: 'text-yellow-300', badgeBg: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40' }
     ];
 
     const SIDE_BET_DEFINITIONS = [
@@ -508,7 +550,7 @@
       const swerveText = m.swerveDir === 'right' ? 'ปัดขวา' : 'ปัดซ้าย';
       lobbyMascotsEl.innerHTML += `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br ${m.color} flex items-center justify-center text-2xl shadow">${m.emoji}</div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-gradient-to-br ${m.color} text-lg font-black shadow">${m.bodyIcon}</div>
           <div>
             <div class="text-sm font-bold ${m.labelColor}">${m.name}</div>
             <div class="text-[11px] text-slate-400">เริ่มช่อง ${m.startPos} • ${swerveText}</div>
@@ -560,14 +602,6 @@
       return cards;
     }
 
-    function generatePlayerHand(playerId, deckPool) {
-      return shuffleArray(deckPool).slice(0, 3).map((c, idx) => ({
-        ...c,
-        id: `hand_${playerId}_${Date.now()}_${idx}`,
-        isSecret: true
-      }));
-    }
-
     function generateTicketsPool() {
       const tickets = [];
       MASCOTS.forEach(m => {
@@ -594,13 +628,25 @@
     }
 
     function setupNewRace(state, raceNum) {
-      const full53 = shuffleArray(generateFull53Deck());
-      const burnedCount = 3;
-      full53.splice(0, burnedCount);
+      // Draw random revealed cards + random 3-card hands from the 53-card deck
+      const deckPool = shuffleArray(generateFull53Deck());
+      const visibleCount = Math.min(deckPool.length, getVisibleCardCountForPlayers(state.players.length));
+      const visibleDeck = deckPool.splice(0, visibleCount);
 
-      const visibleCount = Math.min(full53.length, getVisibleCardCountForPlayers(state.players.length));
-      const visibleDeck = full53.slice(0, visibleCount);
-      const reserveDeck = full53.slice(visibleCount);
+      const updatedPlayers = state.players.map((p, pIdx) => {
+        const hand = deckPool.splice(0, 3).map((c, cIdx) => ({
+          ...c,
+          id: `hand_${p.id}_${raceNum}_${pIdx}_${cIdx}_${Math.random().toString(36).slice(2, 6)}`,
+          isSecret: true
+        }));
+        return {
+          ...p,
+          ticket: null,
+          sideBet: null,
+          hand,
+          insertedCard: null
+        };
+      });
 
       const tickets = generateTicketsPool();
       const activeSideBet = {
@@ -628,14 +674,6 @@
         };
       });
 
-      const updatedPlayers = state.players.map(p => ({
-        ...p,
-        ticket: null,
-        sideBet: null,
-        hand: generatePlayerHand(p.id, full53),
-        insertedCard: null
-      }));
-
       return {
         ...state,
         raceNumber: raceNum,
@@ -643,8 +681,7 @@
         finishLine: FINISH_LINE,
         runners,
         visibleDeck,
-        reserveDeck,
-        burnedCount,
+        burnedCount: 3, // 3 cards burned after shuffling (revealed + secret hand cards)
         raceDeck: [],
         discardPile: [],
         tickets,
@@ -654,12 +691,28 @@
         turnIndex: 0,
         players: updatedPlayers,
         lastDrawnCard: null,
-        dqOrder: [], // Tracks DQ sequence: 1st DQ -> 4th place, 2nd DQ -> 3rd place, 3rd DQ -> 2nd place
+        dqOrder: [],
         liveEvents: { anyDq: false, outOfBounds: false, knockedOut: false, finalStretchMoved: false },
-        raceLogs: [`🏁 รอบที่ ${raceNum}/3 เริ่มแล้ว! ขั้นที่ 1: ทุกคนเลือกการ์ดลับบนมือ 1 ใบ`],
+        raceLogs: [`🏁 รอบที่ ${raceNum}/3 เริ่มแล้ว! สุ่มเปิด ${visibleDeck.length} ใบและแจกมือคนละ 3 ใบ • ขั้นที่ 1: เลือกการ์ดลับ`],
         podium: [],
         lastPayouts: []
       };
+    }
+
+    // Build race deck from ONLY revealed cards + each player's chosen secret card, shuffled, then burn 3
+    function buildRaceDeckFromRevealedAndSecret(state, logs) {
+      const secretCards = state.players
+        .filter(p => p.insertedCard)
+        .map(p => ({ ...p.insertedCard, insertedByName: p.name }));
+
+      const combined = shuffleArray([...state.visibleDeck, ...secretCards]);
+      const burnTotal = Math.min(3, combined.length);
+      const burnedCards = combined.splice(0, burnTotal);
+
+      state.burnedCount = burnTotal;
+      state.discardPile = [...burnedCards];
+      state.raceDeck = combined;
+      logs.push(`🔥 นำการ์ดเปิด (${state.visibleDeck.length}) + การ์ดลับ (${secretCards.length}) มาสับรวมกัน และเผาทิ้ง ${burnTotal} ใบ (เหลือในกองแข่ง ${combined.length} ใบ)`);
     }
 
     // ==================== LOCAL BOT GAME ====================
@@ -905,12 +958,10 @@
       };
 
       if (nextIdx >= localState.reverseTurnOrder.length) {
-        const secretCards = nextState.players.map(p => ({ ...p.insertedCard, insertedByName: p.name }));
-        const fullDeck = shuffleArray([...nextState.visibleDeck, ...(nextState.reserveDeck || []), ...secretCards]);
+        const logs = [...nextState.raceLogs, `🏁 ขั้นที่ 4: เริ่มแข่ง! ทุกคนกดเปิดการ์ดได้อิสระ`];
+        buildRaceDeckFromRevealedAndSecret(nextState, logs);
         nextState.phase = 'RACING';
-        nextState.raceDeck = fullDeck;
-        nextState.discardPile = [];
-        nextState.raceLogs = [...nextState.raceLogs, `🏁 ขั้นที่ 4: เริ่มแข่ง! ทุกคนกดเปิดการ์ดได้อิสระ`];
+        nextState.raceLogs = logs;
       }
 
       await commitState(nextState);
@@ -967,11 +1018,9 @@
             progressed = true;
 
             if (state.turnIndex >= state.reverseTurnOrder.length) {
-              const secretCards = state.players.map(p => ({ ...p.insertedCard, insertedByName: p.name }));
-              state.phase = 'RACING';
-              state.raceDeck = shuffleArray([...state.visibleDeck, ...(state.reserveDeck || []), ...secretCards]);
-              state.discardPile = [];
               state.raceLogs.push(`🏁 ขั้นที่ 4: เริ่มแข่ง! ทุกคนกดเปิดการ์ดได้อิสระ`);
+              buildRaceDeckFromRevealedAndSecret(state, state.raceLogs);
+              state.phase = 'RACING';
             }
           }
         }
@@ -982,11 +1031,7 @@
       localState = state;
     }
 
-    // ==================== STANDINGS, DQ & FREE-FOR-ALL CARD DRAW ====================
-    // Computes 1st..4th standings:
-    // - Finishers first (by finishedOrder)
-    // - Active runners next (by highest pos)
-    // - DQ runners last: first DQ = 4th, second DQ = 3rd, third DQ = 2nd
+    // ==================== STANDINGS, FULL RACE COMPLETION & FREE-FOR-ALL DRAW ====================
     function computeLiveStandings(state) {
       const dqOrder = state.dqOrder || [];
       const allRunners = Object.values(state.runners);
@@ -1001,7 +1046,6 @@
         .sort((a, b) => b.pos - a.pos)
         .map(r => r.id);
 
-      // First DQ is worst (4th), so reverse dqOrder for rank ordering from best to worst
       const dqRankedBestToWorst = [...dqOrder].reverse();
 
       const orderedIds = [...finished, ...active, ...dqRankedBestToWorst];
@@ -1025,7 +1069,7 @@
       const dqPlace = 5 - dqCount; // 1st DQ -> 4th, 2nd DQ -> 3rd, 3rd DQ -> 2nd
       state.liveEvents.anyDq = true;
       state.liveEvents.outOfBounds = true;
-      logs.push(`❌ ${m.emoji} ${m.name} ตกขอบสนาม แพ้ฟาวล์ (DQ) → ได้อันดับที่ ${dqPlace} ทันที!`);
+      logs.push(`❌ ${m.emoji} ${m.name} ตกขอบสนาม แพ้ฟาวล์ (DQ) → ลำดับ DQ ที่ ${dqCount} (อันดับ ${dqPlace})`);
     }
 
     window.drawNextRaceCard = async function() {
@@ -1040,7 +1084,7 @@
         if (state.discardPile.length > 0) {
           state.raceDeck = shuffleArray(state.discardPile);
           state.discardPile = [];
-          logs.push(`♻️ การ์ดหมดกอง! นำกองทิ้ง ${state.raceDeck.length} ใบมาสับวนใหม่จนรู้ผล!`);
+          logs.push(`♻️ การ์ดแข่งหมดกอง! นำกองทิ้ง ${state.raceDeck.length} ใบมาสับวนใหม่จนรู้ผลครบทุกตัว!`);
         } else {
           finalizeRaceWithStandings(state, logs);
           state.raceLogs = logs;
@@ -1081,7 +1125,7 @@
               r.pos = nextStar;
               checkFinalStretchMovement(state, prevPos, r.pos, logs);
               logs.push(`⭐ ${m.emoji} ${m.name} พุ่งไปหยุดที่ช่องดาว ${nextStar}⭐!`);
-              checkCollisionAtPos(state, r, logs);
+              checkFinishOrCollision(state, r, logs);
             } else {
               moveSingleMascot(state, card.mascotId, 1, logs);
             }
@@ -1177,33 +1221,21 @@
         return;
       }
 
+      checkFinishOrCollision(state, r, logs);
+    }
+
+    function checkFinishOrCollision(state, r, logs) {
+      if (r.dq || r.finishedOrder !== null) return;
+      const m = MASCOTS.find(x => x.id === r.id);
+
       if (r.pos >= state.finishLine) {
-        if (r.finishedOrder === null) {
-          const nextRank = Object.values(state.runners).filter(x => !x.dq && x.finishedOrder !== null).length + 1;
-          r.finishedOrder = nextRank;
-          logs.push(`🏁 ${m.emoji} ${m.name} เข้าเส้นชัยเป็นคนแรก (อันดับ ${nextRank})!`);
-        }
+        const nextRank = Object.values(state.runners).filter(x => !x.dq && x.finishedOrder !== null).length + 1;
+        r.finishedOrder = nextRank;
+        r.fallen = false;
+        logs.push(`🏁 ${m.emoji} ${m.name} เข้าเส้นชัยเป็นอันดับที่ ${nextRank}! ตัวที่เหลือแข่งต่อ`);
         return;
       }
 
-      if (r.pos > 0 && STAR_SPACES.includes(r.pos)) {
-        const beforeStar = r.pos;
-        r.pos += 1;
-        checkFinalStretchMovement(state, beforeStar, r.pos, logs);
-        logs.push(`⭐ ${m.emoji} ${m.name} หยุดที่ช่องดาว! พุ่งเพิ่ม +1 เป็นช่อง ${r.pos}`);
-        if (r.pos >= state.finishLine && r.finishedOrder === null) {
-          const nextRank = Object.values(state.runners).filter(x => !x.dq && x.finishedOrder !== null).length + 1;
-          r.finishedOrder = nextRank;
-          logs.push(`🏁 ${m.emoji} ${m.name} พุ่งข้ามเส้นชัย!`);
-          return;
-        }
-      }
-
-      checkCollisionAtPos(state, r, logs);
-    }
-
-    function checkCollisionAtPos(state, r, logs) {
-      if (r.dq || r.finishedOrder !== null) return;
       if (r.pos > 0 && r.pos < state.finishLine) {
         const collision = Object.values(state.runners).some(
           other => other.id !== r.id && !other.dq && other.finishedOrder === null && other.pos === r.pos
@@ -1245,12 +1277,10 @@
       }
     }
 
+    // Race does NOT end when 1st crosses; continues until all non-DQ mascots have finished
     function checkRaceCompletion(state, logs) {
-      const anyFinished = Object.values(state.runners).some(r => !r.dq && r.finishedOrder !== null);
       const activeRemaining = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
-
-      // End race immediately once a winner crosses the finish line OR only 1/0 active mascots remain
-      if (anyFinished || activeRemaining.length <= 1) {
+      if (activeRemaining.length === 0) {
         finalizeRaceWithStandings(state, logs);
       }
     }
@@ -1292,7 +1322,7 @@
         const details = [];
 
         if (p.ticket) {
-          const rankIdx = orderedIds.indexOf(p.ticket.mascotId); // 0=1st, 1=2nd, 2=3rd, 3=4th
+          const rankIdx = orderedIds.indexOf(p.ticket.mascotId);
           const ticketObj = state.tickets.find(t => t.id === p.ticket.ticketId);
           const m = MASCOTS.find(x => x.id === p.ticket.mascotId);
           let basePay = 0;
@@ -1352,7 +1382,7 @@
         autoRaceTimer = setInterval(() => {
           if (!localState || localState.phase !== 'RACING') return stopAutoRace();
           drawNextRaceCard();
-        }, 900);
+        }, 850);
       }
     };
 
@@ -1440,7 +1470,7 @@
         return `
           <div class="p-3 rounded-xl border ${cardBorder} flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-2xl shrink-0">${m.emoji}</span>
+              <span class="text-xl font-black shrink-0">${m.bodyIcon}</span>
               <div class="min-w-0">
                 <div class="text-[11px] font-black text-amber-300">${medals[idx]}</div>
                 <div class="text-sm font-bold ${m.labelColor} truncate">${m.name}</div>
@@ -1510,9 +1540,9 @@
         if (r.dq) {
           statusPill = `<span class="status-pill status-dq">❌ แพ้ฟาวล์ (DQ)</span>`;
         } else if (r.finishedOrder !== null) {
-          statusPill = `<span class="status-pill status-finished">🏅 อันดับ ${r.finishedOrder}</span>`;
+          statusPill = `<span class="status-pill status-finished">🏁 เข้าเส้นชัยที่ ${r.finishedOrder} (รอตัวอื่น)</span>`;
         } else if (r.fallen) {
-          statusPill = `<span class="status-pill status-fallen">💥 ล้มอยู่ (รอการ์ด Recover)</span>`;
+          statusPill = `<span class="status-pill status-fallen">💥 ล้มนอน (รอ Recover)</span>`;
         } else if (r.facing === -1) {
           statusPill = `<span class="status-pill status-turned">↩️ หันหลังกลับ</span>`;
         }
@@ -1527,18 +1557,25 @@
           if (isStar) cellClasses += ' star-cell';
           if (isFinish) cellClasses += ' finish-cell';
 
-          let tokenClasses = `mascot-token bg-gradient-to-br ${m.color}`;
-          if (r.facing === -1) tokenClasses += ' facing-back';
-          if (r.fallen) tokenClasses += ' is-fallen';
+          let bodyClasses = `mascot-body-token bg-gradient-to-br ${m.color}`;
+          if (r.facing === -1) bodyClasses += ' facing-back';
+          if (r.fallen) bodyClasses += ' is-fallen';
+
+          const dirLabel = r.fallen
+            ? '💥 ล้ม'
+            : r.facing === 1
+              ? '▶ ขวา'
+              : '◀ ซ้าย';
 
           cellsHtml += `
-            <div class="${cellClasses} min-w-[54px] flex-1">
+            <div class="${cellClasses} min-w-[66px] flex-1">
               <span class="absolute top-0.5 left-1.5 text-[10px] font-bold ${isStar ? 'text-yellow-300' : 'text-slate-500'}">
                 ${isFinish ? '🏁' : (isStar ? `${pos}⭐` : pos)}
               </span>
               ${hasRunnerHere ? `
-                <div class="${tokenClasses}" title="${m.name} (ช่อง ${pos})">
-                  <span class="mascot-avatar-emoji">${m.emoji}</span>
+                <div class="${bodyClasses}" title="${m.name} • ช่อง ${pos} • ${dirLabel}">
+                  <span class="mascot-body-figure">${m.bodyIcon}</span>
+                  <span class="mascot-dir-tag">${dirLabel}</span>
                 </div>
               ` : ''}
             </div>
@@ -1547,18 +1584,18 @@
 
         const dqNote = r.dq
           ? `<span class="ml-2 text-xs text-rose-400 font-bold">(ตกขอบช่อง ${r.pos} - ตัดสิทธิ์)</span>`
-          : `<span class="ml-2 text-xs text-slate-400">ช่องปัจจุบัน: <strong class="text-white">${r.pos}</strong></span>`;
+          : `<span class="ml-2 text-xs text-slate-400">ช่อง: <strong class="text-white">${r.pos}</strong> • ทิศ: <strong class="text-sky-300">${r.facing === 1 ? 'หันขวา →' : 'หันซ้าย ←'}</strong></span>`;
 
         return `
           <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-black ${m.labelColor}">${m.emoji} ${m.name}</span>
+                <span class="text-sm font-black ${m.labelColor}">${m.bodyIcon} ${m.name}</span>
                 ${statusPill}
                 ${dqNote}
               </div>
             </div>
-            <div class="flex gap-1.5 min-w-[640px]">
+            <div class="flex gap-1.5 min-w-[740px]">
               ${cellsHtml}
             </div>
           </div>
@@ -1643,7 +1680,7 @@
             }">
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center gap-2">
-                <span class="text-2xl">${m.emoji}</span>
+                <span class="text-xl font-black">${m.bodyIcon}</span>
                 <div>
                   <div class="text-sm font-bold ${m.labelColor}">${m.name} <span class="text-[11px] font-normal text-slate-400">• ${tierLabel}</span></div>
                 </div>
@@ -1722,8 +1759,8 @@
 
       if (card) {
         const m = MASCOTS.find(x => x.id === card.mascotId);
-        iconEl.textContent = m ? m.emoji : '🌐';
-        badgeEl.textContent = `กองเปิดเหลือ ${state.raceDeck.length} | กองทิ้ง ${(state.discardPile || []).length}`;
+        iconEl.textContent = m ? m.bodyIcon : '🌐';
+        badgeEl.textContent = `กองแข่งเหลือ ${state.raceDeck.length} | กองทิ้ง ${(state.discardPile || []).length}`;
         titleEl.textContent = card.title;
         descEl.textContent = card.desc;
         if (card.isSecret) {
@@ -1734,7 +1771,7 @@
         }
       } else {
         iconEl.textContent = '🏁';
-        badgeEl.textContent = `กองเปิด ${state.raceDeck.length} ใบ`;
+        badgeEl.textContent = `กองแข่ง ${state.raceDeck.length} ใบ`;
         secretTagEl.classList.add('hidden');
         titleEl.textContent = 'พร้อมออกสตาร์ท!';
         descEl.textContent = 'กดปุ่ม "เปิดการ์ดใบถัดไป" เพื่อเปิดการ์ดแข่ง';
@@ -1767,7 +1804,7 @@
         const rankText = r.dq ? `❌ DQ (อันดับ ${rankIdx + 1})` : `🏅 อันดับ ${rankIdx + 1}`;
         return `
           <div class="p-3 rounded-xl border ${rankIdx === 0 ? 'border-amber-400 bg-amber-950/30' : 'border-slate-800 bg-slate-950'} text-center">
-            <div class="text-2xl mb-1">${m.emoji}</div>
+            <div class="text-xl font-black mb-1">${m.bodyIcon}</div>
             <div class="text-xs font-bold ${m.labelColor}">${m.name}</div>
             <div class="text-xs font-black mt-1 ${r.dq ? 'text-rose-400' : 'text-amber-300'}">${rankText}</div>
           </div>
