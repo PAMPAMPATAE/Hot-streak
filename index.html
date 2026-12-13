@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (ตั๋ว + การ์ดเดิมพัน YES/NO)</title>
+  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (ลำดับเข้มงวด + Risk ติดลบ)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
@@ -19,9 +19,9 @@
         </div>
         <div>
           <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-pink-300 via-emerald-300 to-yellow-300 bg-clip-text text-transparent">
-            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">ตั๋วมาสคอต + การ์ดเดิมพัน YES/NO</span>
+            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">ลำดับเข้มงวด • 1 ตั๋ว + 1 การ์ด YES/NO</span>
           </h1>
-          <p class="text-xs text-slate-400">การ์ดเปิดหน้าแปรผันตามผู้เล่น • ลำดับเลือก 1 → N แล้ว N → 1</p>
+          <p class="text-xs text-slate-400">สอดการ์ดลับ → ตั๋ว (1→N) → YES/NO (N→1) → ผลัดกันเปิดการ์ดแข่ง</p>
         </div>
       </div>
 
@@ -30,7 +30,7 @@
           ⏳ กำลังเชื่อมต่อ Firebase...
         </span>
         <button onclick="toggleRulesModal(true)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          📖 รายการเดิมพัน YES/NO & จำนวนการ์ด
+          📖 กติกา & ตาราง Risk ติดลบ
         </button>
         <button id="btn-leave-room" onclick="leaveGame()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 transition">
           🚪 ออกจากห้อง
@@ -47,10 +47,10 @@
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl">
         <div class="text-center mb-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
-            🎟️ เลือกตั๋วมาสคอต + การ์ดเดิมพัน YES/NO (12 แบบ) • สำรับ 53 ใบ
+            🔒 ระบบล็อกลำดับขั้นชัดเจน ไม่ข้ามเฟส • รองรับ Safe & Risk ติดลบ
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-white">เลือกโหมดการเล่น</h2>
-          <p class="text-sm text-slate-400 mt-1">เล่นกับบอท AI (รองรับ 3–5 ผู้เล่น) หรือเล่นออนไลน์กับเพื่อน (รองรับ 3–8 ผู้เล่น)</p>
+          <p class="text-sm text-slate-400 mt-1">เล่นกับบอท AI (3–5 คน) หรือเล่นออนไลน์กับเพื่อนผ่าน Firebase (3–8 คน)</p>
         </div>
 
         <div class="max-w-md mx-auto mb-6">
@@ -65,7 +65,7 @@
               <div class="text-2xl mb-2">🤖</div>
               <h3 class="text-lg font-bold text-white">เล่นคนเดียว vs บอท AI</h3>
               <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                จำนวนการ์ดเปิดหน้าจะปรับตามจำนวนผู้เล่นอัตโนมัติ (3 คน = 11 ใบ, 4 คน = 10 ใบ, 5 คน = 9 ใบ)
+                เริ่มเล่นได้ทันที บอทจะปฏิบัติตามลำดับทีละขั้นเหมือนคนจริง และคำนวณ Risk ติดลบอัตโนมัติ
               </p>
               <div class="mt-4">
                 <label class="block text-xs text-slate-400 mb-1">จำนวนบอท AI คู่แข่ง</label>
@@ -86,7 +86,7 @@
               <div class="text-2xl mb-2">🌐</div>
               <h3 class="text-lg font-bold text-white">เล่นออนไลน์กับเพื่อน</h3>
               <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                สร้างห้องแล้วส่งรหัสให้เพื่อนเข้ามาร่วมวง (3–8 ผู้เล่น) ซิงค์ลำดับการเลือก 1 → N แล้ว N → 1 แบบเรียลไทม์
+                สร้างห้องแล้วส่งรหัสให้เพื่อนเข้ามาร่วมวง ซิงค์ทุกเฟสแบบเรียลไทม์ผ่าน Cloud Firestore
               </p>
               <div class="mt-4 space-y-2.5">
                 <button onclick="createOnlineRoom()" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
@@ -108,7 +108,7 @@
 
       <!-- 4 Mascots Preview -->
       <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5">
-        <h3 class="text-sm font-bold text-slate-300 mb-3">🐾 มาสคอตทั้ง 4 ตัว (จุดออกตัวคงที่ตามต้นฉบับ)</h3>
+        <h3 class="text-sm font-bold text-slate-300 mb-3">🐾 มาสคอตทั้ง 4 ตัว (จุดออกตัวคงที่ช่อง 0)</h3>
         <div id="lobby-mascots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
       </div>
     </section>
@@ -151,23 +151,41 @@
     <!-- GAMEPLAY VIEW -->
     <section id="view-game" class="hidden space-y-5">
 
+      <!-- Sequence Progress Bar (Locks steps clearly) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+          <div id="step-pill-1" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+            1. ทุกคนเลือกการ์ดลับ
+          </div>
+          <div id="step-pill-2" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+            2. เลือกตั๋วมาสคอต (1→N)
+          </div>
+          <div id="step-pill-3" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+            3. เลือก YES/NO (N→1)
+          </div>
+          <div id="step-pill-4" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+            4. ผลัดกันเปิดการ์ดแข่ง
+          </div>
+        </div>
+      </div>
+
       <!-- Top Status Bar -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="text-[11px] text-slate-400">รอบการแข่งขัน</div>
           <div class="text-lg font-black text-white flex items-center gap-2">
             <span>รอบที่ <span id="hud-race" class="text-amber-400">1</span> / 3</span>
-            <span id="hud-double-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">ตั๋วคูณ 2X!</span>
+            <span id="hud-double-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">คูณ 2X!</span>
           </div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-          <div class="text-[11px] text-slate-400">ช่วงเวลาปัจจุบัน (Phase)</div>
+          <div class="text-[11px] text-slate-400">สถานะลำดับปัจจุบัน</div>
           <div id="hud-phase" class="text-sm sm:text-base font-bold text-sky-400 truncate">กำลังเตรียมสนาม...</div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-          <div class="text-[11px] text-slate-400">การ์ดเปิดหน้า (ตามจำนวนผู้เล่น)</div>
+          <div class="text-[11px] text-slate-400">การ์ดเปิดหน้า (ตามผู้เล่น)</div>
           <div class="text-sm sm:text-base font-black text-emerald-300">
             <span id="hud-visible-count">11</span> ใบ <span class="text-xs font-normal text-slate-400">• ดาว 3,6,8</span>
           </div>
@@ -206,72 +224,98 @@
         <!-- Left / Center Action Area (8 cols) -->
         <div class="lg:col-span-8 space-y-5">
 
-          <!-- PHASE 1: VARIABLE VISIBLE STARTING CARDS + SECRET HAND INSERTION -->
-          <div id="panel-deck-prep" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <!-- STEP 1: EVERYONE PICKS 1 SECRET CARD FROM HAND -->
+          <div id="panel-insert-hand" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div>
-              <h3 class="text-base font-bold text-white">🃏 การ์ดตั้งต้นที่เปิดให้ดู (<span id="prep-visible-count">11</span> ใบ ตามจำนวนผู้เล่น <span id="prep-player-count">3</span> คน)</h3>
-              <p class="text-xs text-slate-400">ใช้ดูแนวโน้มก่อนเลือกตั๋วมาสคอตและการ์ดเดิมพัน YES/NO • เมื่อการ์ดหมดกองจะสับกองทิ้งวนใหม่จนรู้ผล</p>
+              <h3 class="text-base font-bold text-white">🃏 การ์ดตั้งต้นที่เปิดให้ดู (<span id="prep-visible-count">11</span> ใบ)</h3>
+              <p class="text-xs text-slate-400">ขั้นที่ 1: ทุกคนเลือกการ์ดลับบนมือ 1 ใบเพื่อแอบสอดเข้ากอง (ต้องรอให้ครบทุกคนก่อนจึงจะไปขั้นเลือกตั๋ว)</p>
             </div>
 
             <div id="visible-deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
 
-            <div id="hand-insertion-box" class="hidden pt-4 border-t border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="text-sm font-bold text-amber-300">🤫 เลือกการ์ดลับบนมือ 1 ใบ เพื่อแอบสอดเข้ากอง!</h4>
-                <span id="insertion-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
-                  รอคุณเลือกการ์ด
+            <div class="pt-4 border-t border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-amber-300">🤫 เลือกการ์ดลับบนมือ 1 ใบ</h4>
+                <span id="insertion-waiting-badge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  รอผู้เล่น...
                 </span>
               </div>
               <div id="my-hand-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
             </div>
           </div>
 
-          <!-- PHASE 1B: STEP 1 PICK MASCOT TICKET -> STEP 2 PICK YES/NO SIDE BET CARD (1->N THEN N->1) -->
-          <div id="panel-betting" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <!-- STEP 2: PICK 1 MASCOT TICKET (1 -> N) -->
+          <div id="panel-pick-ticket" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-bold text-white">🎟️ เลือกตั๋วมาสคอต & การ์ดเดิมพัน YES/NO (ลำดับ 1 → N แล้ว N → 1)</h3>
-                <p id="betting-step-hint" class="text-xs text-slate-400">
-                  เมื่อถึงตา: <strong>ขั้นที่ 1</strong> เลือกตั๋วมาสคอต (เหรียญลดลงตามลำดับ) → <strong>ขั้นที่ 2</strong> เลือกการ์ดเดิมพัน YES หรือ NO
-                </p>
+                <h3 class="text-base font-bold text-white">🎟️ ขั้นที่ 2: เลือกตั๋วมาสคอตคนละ 1 ใบ (ลำดับ 1 → N)</h3>
+                <p class="text-xs text-slate-400">เลือกโหมด Safe หรือ Risk (Risk ได้เหรียญสูง แต่ถ้าไม่ติดอันดับจะติดลบ!) • หยิบแล้วเหรียญของตัวนั้นจะลดลง</p>
               </div>
-              <div id="betting-turn-banner" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+              <div id="ticket-turn-banner" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">
                 ตาของ: ...
               </div>
             </div>
 
-            <!-- Step 1: Mascot Tickets -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <h4 id="step1-title" class="text-xs font-black uppercase tracking-wide text-amber-300">
-                  ขั้นที่ 1: เลือกตั๋วมาสคอต (เหรียญจะลดลงเมื่อถูกหยิบ)
-                </h4>
-                <span id="step1-status" class="text-[11px] text-slate-400">รอเลือกตั๋ว</span>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-300">
+                <span class="font-bold text-white">โหมดตั๋วที่เลือก:</span>
+                <span id="ticket-mode-desc" class="text-emerald-300 ml-1">Safe (จ่ายน้อยกว่า แต่ไม่ติดลบ)</span>
               </div>
-              <div id="betting-tickets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-700">
+                <button id="btn-tmode-safe" onclick="setTicketMode('safe')" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">
+                  🛡️ SAFE
+                </button>
+                <button id="btn-tmode-risk" onclick="setTicketMode('risk')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">
+                  🔥 RISK (ติดลบ!)
+                </button>
+              </div>
             </div>
 
-            <!-- Step 2: Single Random Side Bet Card per Round (YES / NO) -->
-            <div id="side-bet-section" class="pt-4 border-t border-slate-800 space-y-2.5">
+            <div id="betting-tickets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- STEP 3: PICK 1 SIDE BET YES/NO + SAFE/RISK (N -> 1) -->
+          <div id="panel-pick-sidebet" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 id="step2-title" class="text-xs font-black uppercase tracking-wide text-sky-300">
-                  ขั้นที่ 2: ทายผลการ์ดเดิมพันประจำรอบนี้ (เลือก YES หรือ NO)
-                </h4>
-                <p class="text-[11px] text-slate-400">สุ่มเปิดการ์ดเดิมพัน 1 ใบต่อรอบ • หากเงื่อนไขเกิดระหว่างแข่งพลิกเป็น YES (จ่าย $4 / รอบ 3 คูณ 2 = $8) หากไม่เกิดฝั่ง NO จ่าย $3 (คูณ 2 = $6)</p>
+                <h3 class="text-base font-bold text-white">🎯 ขั้นที่ 3: ทายการ์ดเดิมพันประจำรอบคนละ 1 ใบ (ลำดับย้อนกลับ N → 1)</h3>
+                <p class="text-xs text-slate-400">เลือกฝั่ง <strong>YES</strong> หรือ <strong>NO</strong> และเลือกระดับ <strong>Safe</strong> หรือ <strong>Risk (ได้เยอะแต่ทายผิดติดลบ!)</strong></p>
               </div>
-
-              <div id="active-side-bet-box"></div>
+              <div id="sidebet-turn-banner" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black">
+                ตาของ: ...
+              </div>
             </div>
 
-          <!-- PHASE 2: LIVE RACING -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-300">
+                <span class="font-bold text-white">ระดับเดิมพัน YES/NO:</span>
+                <span id="sb-risk-desc" class="text-emerald-300 ml-1">Safe: ถูกได้ +$4 (NO +$3) / ผิดได้ $0</span>
+              </div>
+              <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-700">
+                <button id="btn-sbmode-safe" onclick="setSideBetRiskMode('safe')" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">
+                  🛡️ SAFE
+                </button>
+                <button id="btn-sbmode-risk" onclick="setSideBetRiskMode('risk')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">
+                  🔥 RISK (ทายผิด -$3!)
+                </button>
+              </div>
+            </div>
+
+            <div id="active-side-bet-box"></div>
+          </div>
+
+          <!-- STEP 4: LIVE RACING (PLAYERS OPEN CARDS ONE BY ONE) -->
           <div id="panel-racing" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-base font-bold text-white">🎬 ช่วงเวลาแห่งการแข่งขัน</h3>
-                <p class="text-xs text-slate-400">เปิดการ์ดทีละใบ ระบบจะตรวจสอบเงื่อนไขการ์ดเดิมพัน YES/NO แบบสดๆ ระหว่างแข่ง</p>
+                <h3 class="text-base font-bold text-white">🎬 ขั้นที่ 4: ผลัดกันเปิดการ์ดทีละคน</h3>
+                <p id="race-opener-hint" class="text-xs text-slate-400">รอผู้เล่นตามลำดับกดเปิดการ์ด</p>
               </div>
               <div class="flex items-center gap-2">
-                <button id="btn-draw-card" onclick="drawNextRaceCard()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg transition">
+                <span id="race-opener-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                  ตาเปิดการ์ด: ...
+                </span>
+                <button id="btn-draw-card" onclick="drawNextRaceCard()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg transition disabled:opacity-40 disabled:cursor-not-allowed">
                   🃏 เปิดการ์ดใบถัดไป
                 </button>
                 <button id="btn-auto-race" onclick="toggleAutoRace()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition">
@@ -290,7 +334,7 @@
                   <span id="drawn-card-secret-tag" class="hidden text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">🤫 การ์ดลับ!</span>
                 </div>
                 <h4 id="drawn-card-title" class="text-lg font-black text-white mt-1">พร้อมออกสตาร์ท!</h4>
-                <p id="drawn-card-desc" class="text-xs text-slate-400 mt-0.5">กดปุ่ม "เปิดการ์ดใบถัดไป" เพื่อเริ่มการแข่งขัน</p>
+                <p id="drawn-card-desc" class="text-xs text-slate-400 mt-0.5">กดปุ่ม "เปิดการ์ดใบถัดไป" เมื่อถึงตาของคุณ</p>
               </div>
             </div>
 
@@ -300,7 +344,7 @@
             </div>
           </div>
 
-          <!-- PHASE 3: RESULTS -->
+          <!-- RESULTS PANEL -->
           <div id="panel-results" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
             <div class="text-center">
               <div id="result-emoji" class="text-4xl mb-2">🏆</div>
@@ -311,7 +355,7 @@
             <div id="podium-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-              <h4 class="text-xs font-bold text-slate-300 mb-2.5">💰 สรุปเหรียญรางวัล (ตั๋วมาสคอต + การ์ดเดิมพัน YES/NO)</h4>
+              <h4 class="text-xs font-bold text-slate-300 mb-2.5">💰 สรุปเหรียญรางวัล (รวมโบนัสและค่าปรับ Risk ติดลบ)</h4>
               <div id="payout-breakdown" class="space-y-2 text-xs"></div>
             </div>
 
@@ -328,7 +372,7 @@
         <div class="lg:col-span-4 space-y-5">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
             <h3 class="text-sm font-bold text-white flex items-center justify-between">
-              <span>👥 เหรียญ ตั๋ว และการเดิมพัน YES/NO</span>
+              <span>👥 สถานะผู้เล่น (1 ตั๋ว + 1 YES/NO)</span>
               <span class="text-[11px] font-normal text-slate-400">เริ่มคนละ $10</span>
             </h3>
             <div id="players-scoreboard" class="space-y-3"></div>
@@ -344,35 +388,27 @@
   <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-lg font-black text-amber-400">📖 จำนวนการ์ดเปิดหน้า & การ์ดเดิมพัน YES/NO (12 แบบ)</h3>
+        <h3 class="text-lg font-black text-amber-400">📖 ลำดับการเล่นเข้มงวด & กติกา Risk ติดลบ</h3>
         <button onclick="toggleRulesModal(false)" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-          <p class="font-bold text-emerald-300 mb-1.5">1. จำนวนการ์ดเปิดหน้าแปรผันตามจำนวนผู้เล่น:</p>
-          <p class="text-slate-400">3 คน = <strong>11 ใบ</strong> | 4 คน = <strong>10 ใบ</strong> | 5 คน = <strong>9 ใบ</strong> | 6 คน = <strong>8 ใบ</strong> | 7 คน = <strong>7 ใบ</strong> | 8 คน = <strong>6 ใบ</strong></p>
-        </div>
-
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-          <p class="font-bold text-amber-300">2. ลำดับการเลือกแบบ 1 → N แล้ว N → 1:</p>
-          <p class="text-slate-400">ผู้เล่นผลัดกันเลือกทีละคนแบบงูเลื้อย (1 → N แล้ว N → 1): <strong>ขั้นที่ 1 เลือกตั๋วมาสคอต</strong> และ <strong>ขั้นที่ 2 เลือกการ์ดเดิมพัน YES หรือ NO</strong> (หากเงื่อนไขเกิดระหว่างแข่ง จะพลิกเป็นการ์ดฝั่ง YES ทันที)</p>
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
+          <p class="font-bold text-amber-300">ลำดับการเล่น (ล็อกขั้นชัดเจน ไม่ข้ามเฟส):</p>
+          <ol class="list-decimal pl-5 space-y-1 text-slate-300">
+            <li><strong>เลือกการ์ดลับบนมือ:</strong> ทุกคนเลือกการ์ด 1 ใบสอดเข้ากอง (รอจนครบทุกคน)</li>
+            <li><strong>เลือกตั๋วมาสคอต (1 → N):</strong> ผลัดกันเลือกตั๋วคนละ 1 ใบ (เหรียญลดลงตามลำดับการหยิบ)</li>
+            <li><strong>เลือกการ์ดเดิมพัน YES/NO (N → 1):</strong> ผลัดกันทายย้อนกลับคนละ 1 ใบ</li>
+            <li><strong>ผลัดกันเปิดการ์ดแข่ง:</strong> ผู้เล่นผลัดกันกดเปิดการ์ดทีละคนจนรู้ผลแพ้ชนะ</li>
+          </ol>
         </div>
 
         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <p class="font-bold text-sky-300">3. การ์ดเดิมพัน YES / NO ทั้ง 12 แบบ:</p>
-          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-400">
-            <li>หมู เข้า 2 อันดับสุดท้ายหรือไม่ (Bottom 2)?</li>
-            <li>ไก่ เข้า 2 อันดับสุดท้ายหรือไม่ (Bottom 2)?</li>
-            <li>หมา เข้า 2 อันดับสุดท้ายหรือไม่ (Bottom 2)?</li>
-            <li>แมว เข้า 2 อันดับสุดท้ายหรือไม่ (Bottom 2)?</li>
-            <li>มีมาสคอตล้มพร้อมกันอย่างน้อย 2 ตัวหรือไม่?</li>
-            <li>มีมาสคอตอยู่ช่องก่อนเส้นชัยพร้อมกันอย่างน้อย 2 ตัวหรือไม่?</li>
-            <li>มีมาสคอตถูกตัดสิทธิ์ (DQ) อย่างน้อย 1 ตัวหรือไม่?</li>
-            <li>มีมาสคอตขยับเข้า/ออกโซนท้ายสนาม (ช่อง 8–9) หรือไม่?</li>
-            <li>โซนท้ายสนาม (ช่อง 8–9) ว่างเปล่าตอนมีคนเข้าที่ 1 หรือไม่?</li>
-            <li>มีมาสคอตออกนอกขอบสนาม (DQ ตกต่ำกว่าช่อง 0) หรือไม่?</li>
-            <li>มีมาสคอต 2 ตัวหยุดอยู่ช่องเดียวกันในเวลาเดียวกันหรือไม่?</li>
-            <li>มีมาสคอตถูกน็อกเอาต์ (ล้มซ้ำตอนล้มอยู่แล้ว) หรือไม่?</li>
+          <p class="font-bold text-rose-300">ความเสี่ยง Risk ติดลบ (ทั้งตั๋วมาสคอต และการ์ด YES/NO):</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400">
+            <li><strong>ตั๋ว Risk ใบแรก:</strong> ที่ 1 ได้ <strong class="text-emerald-300">+$9</strong>, ที่ 2 ได้ <strong class="text-emerald-300">+$5</strong>, ที่ 3/DQ <strong class="text-rose-400">ติดลบ -$3</strong></li>
+            <li><strong>ตั๋ว Risk ใบที่สอง:</strong> ที่ 1 ได้ <strong class="text-emerald-300">+$6</strong>, ที่ 2 ได้ <strong class="text-emerald-300">+$3</strong>, ที่ 3/DQ <strong class="text-rose-400">ติดลบ -$2</strong></li>
+            <li><strong>การ์ด YES/NO โหมด Risk:</strong> ทายถูกได้ <strong class="text-emerald-300">+$7</strong> (YES) หรือ <strong class="text-emerald-300">+$6</strong> (NO), ทายผิด <strong class="text-rose-400">ติดลบ -$3</strong></li>
+            <li><strong>รอบที่ 3 (Final Race):</strong> ตัวเลขเงินได้และค่าปรับติดลบทั้งหมด <strong>คูณ 2 เท่า (2X)</strong></li>
           </ul>
         </div>
       </div>
@@ -408,9 +444,10 @@
     let roomCode = null;
     let unsubscribeRoom = null;
     let localState = null;
+    let selectedTicketMode = 'safe';
+    let selectedSideBetRiskMode = 'safe';
     let autoRaceTimer = null;
 
-    // 4 Mascots: หมู (Pink), หมา (Green), แมว (Blue), ไก่ (Yellow)
     const MASCOTS = [
       { id: 'pig', name: 'หมู', emoji: '🐷', startPos: 0, swerveDir: 'right', color: 'from-pink-400 to-rose-500', labelColor: 'text-pink-300', badgeBg: 'bg-pink-500/15 text-pink-200 border-pink-500/40' },
       { id: 'dog', name: 'หมา', emoji: '🐶', startPos: 0, swerveDir: 'right', color: 'from-emerald-400 to-green-600', labelColor: 'text-emerald-300', badgeBg: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40' },
@@ -418,7 +455,6 @@
       { id: 'chicken', name: 'ไก่', emoji: '🐔', startPos: 0, swerveDir: 'left', color: 'from-yellow-300 to-amber-500', labelColor: 'text-yellow-300', badgeBg: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40' }
     ];
 
-    // 12 Side Bet Cards (YES / NO)
     const SIDE_BET_DEFINITIONS = [
       { id: 'sb_bottom2_pig', title: 'หมู เข้า 2 อันดับสุดท้ายหรือไม่?', desc: 'เงื่อนไขจริงเมื่อจบแข่ง หมูอยู่อันดับที่ 3 หรือ 4 (หรือ DQ)' },
       { id: 'sb_bottom2_chicken', title: 'ไก่ เข้า 2 อันดับสุดท้ายหรือไม่?', desc: 'เงื่อนไขจริงเมื่อจบแข่ง ไก่อยู่อันดับที่ 3 หรือ 4 (หรือ DQ)' },
@@ -437,10 +473,9 @@
     const STAR_SPACES = [3, 6, 8];
     const FINISH_LINE = 10;
 
-    // Variable visible card count by player count: 3->11, 4->10, 5->9, 6->8, 7->7, 8->6
     function getVisibleCardCountForPlayers(playerCount) {
       const clamped = Math.max(3, Math.min(8, playerCount));
-      return 14 - clamped; // 3->11, 4->10, 5->9, 6->8, 7->7, 8->6
+      return 14 - clamped;
     }
 
     signInAnonymously(auth).catch((err) => {
@@ -522,6 +557,7 @@
       }));
     }
 
+    // Risk side includes negative penalties (-3 for copy #1, -2 for copy #2) when unplaced/DQ
     function generateTicketsPool() {
       const tickets = [];
       MASCOTS.forEach(m => {
@@ -530,7 +566,7 @@
           mascotId: m.id,
           copyNum: 1,
           safePayouts: [5, 3, 2],
-          riskPayouts: [9, 5, 0],
+          riskPayouts: [9, 5, -3],
           claimedBy: null,
           chosenSide: null
         });
@@ -539,27 +575,12 @@
           mascotId: m.id,
           copyNum: 2,
           safePayouts: [3, 2, 1],
-          riskPayouts: [6, 3, 0],
+          riskPayouts: [6, 3, -2],
           claimedBy: null,
           chosenSide: null
         });
       });
       return tickets;
-    }
-
-    function generateSideBetCards() {
-      return SIDE_BET_DEFINITIONS.map(def => ({
-        ...def,
-        claimedBy: null,
-        chosenYN: null, // 'YES' | 'NO'
-        flippedToYes: false
-      }));
-    }
-
-    // 1 -> N then N -> 1 sequence
-    function buildSnakeOrder(players) {
-      const forward = players.map(p => p.id);
-      return [...forward, ...[...forward].reverse()];
     }
 
     function setupNewRace(state, raceNum) {
@@ -572,15 +593,18 @@
       const reserveDeck = full53.slice(visibleCount);
 
       const tickets = generateTicketsPool();
-      const allSideBets = generateSideBetCards();
-      const activeSideBet = shuffleArray(allSideBets)[0]; // Random 1 card per round
+      const activeSideBet = {
+        ...shuffleArray(SIDE_BET_DEFINITIONS)[0],
+        flippedToYes: false
+      };
 
       const offset = (raceNum - 1) % state.players.length;
-      const rotatedPlayers = [
+      const orderedPlayers = [
         ...state.players.slice(offset),
         ...state.players.slice(0, offset)
       ];
-      const draftOrder = buildSnakeOrder(rotatedPlayers);
+      const forwardOrder = orderedPlayers.map(p => p.id);
+      const reverseOrder = [...forwardOrder].reverse();
 
       const runners = {};
       MASCOTS.forEach(m => {
@@ -596,16 +620,18 @@
 
       const updatedPlayers = state.players.map(p => ({
         ...p,
-        tickets: [],
-        sideBets: [],
+        ticket: null,       // Only 1 ticket per player
+        sideBet: null,      // Only 1 YES/NO bet per player
         hand: generatePlayerHand(p.id, full53),
         insertedCard: null
       }));
 
+      // Strict locked sequence phases:
+      // 'INSERT_HAND' -> 'PICK_TICKET' (1->N) -> 'PICK_SIDEBET' (N->1) -> 'RACING' -> 'RACE_RESULTS' / 'GAME_OVER'
       return {
         ...state,
         raceNumber: raceNum,
-        phase: 'DRAFT_AND_INSERT',
+        phase: 'INSERT_HAND',
         finishLine: FINISH_LINE,
         runners,
         visibleDeck,
@@ -614,13 +640,15 @@
         raceDeck: [],
         discardPile: [],
         tickets,
-        sideBetCards: [activeSideBet],
-        draftOrder,
-        draftIndex: 0,
-        draftSubStep: 'TICKET', // 'TICKET' then 'SIDE_BET' per turn in 1->N then N->1
+        activeSideBet,
+        turnOrder: forwardOrder,
+        reverseTurnOrder: reverseOrder,
+        turnIndex: 0,
+        raceDrawIndex: 0,
         players: updatedPlayers,
         lastDrawnCard: null,
-        raceLogs: [`🏁 เริ่มรอบที่ ${raceNum}/3! เปิดการ์ดตั้งต้น ${visibleDeck.length} ใบ (ผู้เล่น ${state.players.length} คน) • ลำดับเลือก 1→N แล้ว N→1`],
+        liveEvents: { anyDq: false, outOfBounds: false, knockedOut: false, finalStretchMoved: false },
+        raceLogs: [`🏁 รอบที่ ${raceNum}/3 เริ่มแล้ว! ขั้นที่ 1: ทุกคนเลือกการ์ดลับบนมือ 1 ใบ`],
         podium: [],
         lastPayouts: []
       };
@@ -633,7 +661,7 @@
       const botCount = parseInt(document.getElementById('select-bot-count').value, 10);
 
       const players = [
-        { id: 'human_1', name: getPlayerName(), isBot: false, money: 10, tickets: [], sideBets: [], hand: [], insertedCard: null }
+        { id: 'human_1', name: getPlayerName(), isBot: false, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null }
       ];
 
       const botNames = ['บอทสายคำนวณ 🤖', 'บอทจอมป่วน 😈', 'บอทดวงเฮง 🍀', 'บอทสายซิ่ง 🏎️'];
@@ -643,8 +671,8 @@
           name: botNames[i],
           isBot: true,
           money: 10,
-          tickets: [],
-          sideBets: [],
+          ticket: null,
+          sideBet: null,
           hand: [],
           insertedCard: null
         });
@@ -652,7 +680,7 @@
 
       localState = setupNewRace({ roomCode: 'LOCAL', hostId: 'human_1', players }, 1);
       showView('game');
-      processBotActionsIfNeeded();
+      advanceBotsAndPhases();
       renderGame(localState);
     };
 
@@ -668,7 +696,7 @@
         roomCode: code,
         hostId: currentUser.uid,
         phase: 'WAITING',
-        players: [{ id: currentUser.uid, name: getPlayerName(), isBot: false, money: 10, tickets: [], sideBets: [], hand: [], insertedCard: null }]
+        players: [{ id: currentUser.uid, name: getPlayerName(), isBot: false, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null }]
       });
       subscribeToRoom(code);
     };
@@ -690,7 +718,7 @@
       roomCode = code;
       if (!data.players.some(p => p.id === currentUser.uid)) {
         await updateDoc(roomRef, {
-          players: [...data.players, { id: currentUser.uid, name: getPlayerName(), isBot: false, money: 10, tickets: [], sideBets: [], hand: [], insertedCard: null }]
+          players: [...data.players, { id: currentUser.uid, name: getPlayerName(), isBot: false, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null }]
         });
       }
       subscribeToRoom(code);
@@ -714,7 +742,7 @@
 
     window.startOnlineGame = async function() {
       if (!localState || localState.hostId !== currentUser.uid) return;
-      if (localState.players.length < 3) return alert('โหมดนี้รองรับผู้เล่น 3–8 คน (กรุณารอให้ครบอย่างน้อย 3 คนครับ)');
+      if (localState.players.length < 3) return alert('โหมดนี้รองรับผู้เล่น 3–8 คน (รอให้ครบอย่างน้อย 3 คนครับ)');
       await updateDoc(doc(db, 'rooms', roomCode), setupNewRace(localState, 1));
     };
 
@@ -736,7 +764,7 @@
     async function commitState(newState) {
       localState = newState;
       if (gameMode === 'local') {
-        processBotActionsIfNeeded();
+        advanceBotsAndPhases();
         renderGame(localState);
       } else if (gameMode === 'online' && roomCode) {
         await updateDoc(doc(db, 'rooms', roomCode), newState);
@@ -747,140 +775,227 @@
       return gameMode === 'local' ? 'human_1' : currentUser?.uid;
     }
 
-   // ==================== STEP 1 TICKET -> STEP 2 YES/NO ON SINGLE CARD ====================
-    window.pickMascotTicket = async function(ticketId) {
-      if (!localState || localState.phase !== 'DRAFT_AND_INSERT') return;
+    // ==================== STRICT STEP ACTIONS ====================
+    // Step 1: Select 1 secret card from hand (locked until everyone picks)
+    window.selectSecretCardToInsert = async function(cardId) {
+      if (!localState || localState.phase !== 'INSERT_HAND') return;
       const myId = getMyId();
-      if (localState.draftOrder[localState.draftIndex] !== myId) return;
-      if (localState.draftSubStep !== 'TICKET') return;
+      const me = localState.players.find(p => p.id === myId);
+      if (!me || me.insertedCard) return; // Already locked in
 
-      const ticket = localState.tickets.find(t => t.id === ticketId);
-      if (!ticket || ticket.claimedBy) return;
-
-      const side = Math.random() > 0.5 ? 'safe' : 'risk';
-      const updatedTickets = localState.tickets.map(t =>
-        t.id === ticketId ? { ...t, claimedBy: myId, chosenSide: side } : t
-      );
+      const chosen = me.hand.find(c => c.id === cardId);
+      if (!chosen) return;
 
       const updatedPlayers = localState.players.map(p =>
-        p.id === myId
-          ? { ...p, tickets: [...p.tickets, { ticketId, mascotId: ticket.mascotId, side }] }
-          : p
+        p.id === myId ? { ...p, insertedCard: chosen } : p
       );
 
-      await commitState({
-        ...localState,
-        tickets: updatedTickets,
-        players: updatedPlayers,
-        draftSubStep: 'SIDE_BET'
-      });
-    };
-
-    window.chooseSingleSideBetYN = async function(ynChoice) {
-      if (!localState || localState.phase !== 'DRAFT_AND_INSERT') return;
-      const myId = getMyId();
-      if (localState.draftOrder[localState.draftIndex] !== myId) return;
-      if (localState.draftSubStep !== 'SIDE_BET') return;
-
-      const sb = localState.sideBetCards[0];
-      if (!sb) return;
-
-      const updatedPlayers = localState.players.map(p =>
-        p.id === myId
-          ? { ...p, sideBets: [...(p.sideBets || []), { sideBetId: sb.id, title: sb.title, chosenYN: ynChoice }] }
-          : p
-      );
-
-      const nextIndex = localState.draftIndex + 1;
-      const nextState = checkIfReadyToRace({
-        ...localState,
-        players: updatedPlayers,
-        draftIndex: nextIndex,
-        draftSubStep: 'TICKET'
-      });
+      let nextState = { ...localState, players: updatedPlayers };
+      if (nextState.players.every(p => p.insertedCard !== null)) {
+        nextState.phase = 'PICK_TICKET';
+        nextState.turnIndex = 0;
+        nextState.raceLogs = [...nextState.raceLogs, `✅ ทุกคนเลือกการ์ดลับครบแล้ว! ขั้นที่ 2: เลือกตั๋วมาสคอต (1 → N)`];
+      }
 
       await commitState(nextState);
     };
 
-    window.selectSecretCardToInsert = async function(cardId) {
-      if (!localState || localState.phase !== 'DRAFT_AND_INSERT') return;
-      const myId = getMyId();
-      const me = localState.players.find(p => p.id === myId);
-      const chosenCard = me?.hand.find(c => c.id === cardId);
-      if (!chosenCard) return;
-
-      const updatedPlayers = localState.players.map(p =>
-        p.id === myId ? { ...p, insertedCard: chosenCard } : p
-      );
-
-      await commitState(checkIfReadyToRace({ ...localState, players: updatedPlayers }));
+    // Step 2: Pick 1 mascot ticket in 1 -> N order
+    window.setTicketMode = function(mode) {
+      selectedTicketMode = mode;
+      const btnSafe = document.getElementById('btn-tmode-safe');
+      const btnRisk = document.getElementById('btn-tmode-risk');
+      const desc = document.getElementById('ticket-mode-desc');
+      if (mode === 'safe') {
+        btnSafe.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition';
+        btnRisk.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+        desc.className = 'text-emerald-300 ml-1';
+        desc.textContent = 'Safe (จ่ายน้อยกว่า แต่ไม่ติดลบ)';
+      } else {
+        btnRisk.className = 'px-3 py-1 rounded-md text-xs font-bold bg-rose-500 text-white transition';
+        btnSafe.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+        desc.className = 'text-rose-300 ml-1';
+        desc.textContent = 'Risk (ได้เหรียญสูง แต่ที่ 3/DQ ติดลบ!)';
+      }
+      if (localState) renderGame(localState);
     };
 
-    function checkIfReadyToRace(state) {
-      const allDrafted = state.draftIndex >= state.draftOrder.length;
-      const allInserted = state.players.every(p => p.insertedCard !== null);
+    window.pickMascotTicket = async function(ticketId) {
+      if (!localState || localState.phase !== 'PICK_TICKET') return;
+      const myId = getMyId();
+      const activePlayerId = localState.turnOrder[localState.turnIndex];
+      if (activePlayerId !== myId) return;
 
-      if (allDrafted && allInserted) {
-        const secretCards = state.players.map(p => ({ ...p.insertedCard, insertedByName: p.name }));
-        const combinedPool = [...state.visibleDeck, ...(state.reserveDeck || []), ...secretCards];
-        return {
-          ...state,
-          phase: 'RACING',
-          raceDeck: shuffleArray(combinedPool),
-          discardPile: [],
-          raceLogs: [...state.raceLogs, `🔀 สับการ์ดรวมกองพร้อมแข่ง! จับตาดูการพลิกการ์ด YES ระหว่างทาง`]
-        };
+      const me = localState.players.find(p => p.id === myId);
+      if (!me || me.ticket) return; // Max 1 ticket per player
+
+      const ticket = localState.tickets.find(t => t.id === ticketId);
+      if (!ticket || ticket.claimedBy) return;
+
+      const updatedTickets = localState.tickets.map(t =>
+        t.id === ticketId ? { ...t, claimedBy: myId, chosenSide: selectedTicketMode } : t
+      );
+
+      const updatedPlayers = localState.players.map(p =>
+        p.id === myId ? { ...p, ticket: { ticketId, mascotId: ticket.mascotId, mode: selectedTicketMode } } : p
+      );
+
+      const nextIdx = localState.turnIndex + 1;
+      let nextState = {
+        ...localState,
+        tickets: updatedTickets,
+        players: updatedPlayers,
+        turnIndex: nextIdx
+      };
+
+      if (nextIdx >= localState.turnOrder.length) {
+        nextState.phase = 'PICK_SIDEBET';
+        nextState.turnIndex = 0; // Uses reverseTurnOrder (N -> 1)
+        nextState.raceLogs = [...nextState.raceLogs, `🎟️ เลือกตั๋วครบแล้ว! ขั้นที่ 3: ทายการ์ด YES/NO แบบย้อนกลับ (N → 1)`];
       }
-      return state;
+
+      await commitState(nextState);
+    };
+
+    // Step 3: Pick 1 YES/NO bet with Safe/Risk mode in N -> 1 order
+    window.setSideBetRiskMode = function(mode) {
+      selectedSideBetRiskMode = mode;
+      const btnSafe = document.getElementById('btn-sbmode-safe');
+      const btnRisk = document.getElementById('btn-sbmode-risk');
+      const desc = document.getElementById('sb-risk-desc');
+      if (mode === 'safe') {
+        btnSafe.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition';
+        btnRisk.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+        desc.className = 'text-emerald-300 ml-1';
+        desc.textContent = 'Safe: ถูกได้ +$4 (YES) / +$3 (NO) • ผิดได้ $0';
+      } else {
+        btnRisk.className = 'px-3 py-1 rounded-md text-xs font-bold bg-rose-500 text-white transition';
+        btnSafe.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+        desc.className = 'text-rose-300 ml-1';
+        desc.textContent = 'Risk: ถูกได้ +$7 (YES) / +$6 (NO) • ทายผิดติดลบ -$3!';
+      }
+      if (localState) renderGame(localState);
+    };
+
+    window.chooseSideBetAnswer = async function(ynChoice) {
+      if (!localState || localState.phase !== 'PICK_SIDEBET') return;
+      const myId = getMyId();
+      const activePlayerId = localState.reverseTurnOrder[localState.turnIndex];
+      if (activePlayerId !== myId) return;
+
+      const me = localState.players.find(p => p.id === myId);
+      if (!me || me.sideBet) return; // Max 1 side bet per player
+
+      const updatedPlayers = localState.players.map(p =>
+        p.id === myId
+          ? { ...p, sideBet: { sideBetId: localState.activeSideBet.id, chosenYN: ynChoice, mode: selectedSideBetRiskMode } }
+          : p
+      );
+
+      const nextIdx = localState.turnIndex + 1;
+      let nextState = {
+        ...localState,
+        players: updatedPlayers,
+        turnIndex: nextIdx
+      };
+
+      if (nextIdx >= localState.reverseTurnOrder.length) {
+        const secretCards = nextState.players.map(p => ({ ...p.insertedCard, insertedByName: p.name }));
+        const fullDeck = shuffleArray([...nextState.visibleDeck, ...(nextState.reserveDeck || []), ...secretCards]);
+        nextState.phase = 'RACING';
+        nextState.raceDeck = fullDeck;
+        nextState.discardPile = [];
+        nextState.raceDrawIndex = 0;
+        nextState.raceLogs = [...nextState.raceLogs, `🏁 ขั้นที่ 4: เริ่มแข่ง! ผลัดกันเปิดการ์ดทีละคน`];
+      }
+
+      await commitState(nextState);
+    };
+
+    // ==================== BOT STRICT TURN PROGRESSION ====================
+    function advanceBotsAndPhases() {
+      if (gameMode !== 'local' || !localState) return;
+      let state = JSON.parse(JSON.stringify(localState));
+      let loopGuard = 0;
+
+      while (loopGuard++ < 30) {
+        let progressed = false;
+
+        if (state.phase === 'INSERT_HAND') {
+          state.players.forEach(p => {
+            if (p.isBot && !p.insertedCard) {
+              p.insertedCard = p.hand[0];
+              progressed = true;
+            }
+          });
+          if (state.players.every(p => p.insertedCard !== null)) {
+            state.phase = 'PICK_TICKET';
+            state.turnIndex = 0;
+            state.raceLogs.push(`✅ ทุกคนเลือกการ์ดลับครบแล้ว! ขั้นที่ 2: เลือกตั๋วมาสคอต (1 → N)`);
+            progressed = true;
+          }
+        } else if (state.phase === 'PICK_TICKET') {
+          const drafterId = state.turnOrder[state.turnIndex];
+          const drafter = state.players.find(p => p.id === drafterId);
+          if (drafter && drafter.isBot && !drafter.ticket) {
+            const available = state.tickets.filter(t => !t.claimedBy).sort((a, b) => a.copyNum - b.copyNum);
+            const chosen = available[0];
+            const mode = Math.random() > 0.65 ? 'risk' : 'safe';
+            chosen.claimedBy = drafter.id;
+            chosen.chosenSide = mode;
+            drafter.ticket = { ticketId: chosen.id, mascotId: chosen.mascotId, mode };
+            state.turnIndex += 1;
+            progressed = true;
+
+            if (state.turnIndex >= state.turnOrder.length) {
+              state.phase = 'PICK_SIDEBET';
+              state.turnIndex = 0;
+              state.raceLogs.push(`🎟️ เลือกตั๋วครบแล้ว! ขั้นที่ 3: ทายการ์ด YES/NO แบบย้อนกลับ (N → 1)`);
+            }
+          }
+        } else if (state.phase === 'PICK_SIDEBET') {
+          const drafterId = state.reverseTurnOrder[state.turnIndex];
+          const drafter = state.players.find(p => p.id === drafterId);
+          if (drafter && drafter.isBot && !drafter.sideBet) {
+            const yn = Math.random() > 0.5 ? 'YES' : 'NO';
+            const mode = Math.random() > 0.7 ? 'risk' : 'safe';
+            drafter.sideBet = { sideBetId: state.activeSideBet.id, chosenYN: yn, mode };
+            state.turnIndex += 1;
+            progressed = true;
+
+            if (state.turnIndex >= state.reverseTurnOrder.length) {
+              const secretCards = state.players.map(p => ({ ...p.insertedCard, insertedByName: p.name }));
+              state.phase = 'RACING';
+              state.raceDeck = shuffleArray([...state.visibleDeck, ...(state.reserveDeck || []), ...secretCards]);
+              state.discardPile = [];
+              state.raceDrawIndex = 0;
+              state.raceLogs.push(`🏁 ขั้นที่ 4: เริ่มแข่ง! ผลัดกันเปิดการ์ดทีละคน`);
+            }
+          }
+        }
+
+        if (!progressed) break;
+      }
+
+      localState = state;
     }
 
-    function processBotActionsIfNeeded() {
-      if (gameMode !== 'local' || !localState || localState.phase !== 'DRAFT_AND_INSERT') return;
-      let changed = false;
-      let state = { ...localState };
-
-      state.players = state.players.map(p => {
-        if (p.isBot && !p.insertedCard) {
-          changed = true;
-          return { ...p, insertedCard: p.hand[0] };
-        }
-        return p;
-      });
-
-      while (state.draftIndex < state.draftOrder.length) {
-        const drafterId = state.draftOrder[state.draftIndex];
-        const drafter = state.players.find(p => p.id === drafterId);
-        if (!drafter || !drafter.isBot) break;
-
-        changed = true;
-        if (state.draftSubStep === 'TICKET') {
-          const availableTickets = state.tickets.filter(t => !t.claimedBy).sort((a, b) => a.copyNum - b.copyNum);
-          const chosen = availableTickets[0];
-          const side = Math.random() > 0.5 ? 'safe' : 'risk';
-          state.tickets = state.tickets.map(t => t.id === chosen.id ? { ...t, claimedBy: drafter.id, chosenSide: side } : t);
-          state.players = state.players.map(p => p.id === drafter.id ? { ...p, tickets: [...p.tickets, { ticketId: chosen.id, mascotId: chosen.mascotId, side }] } : p);
-          state.draftSubStep = 'SIDE_BET';
-       } else {
-          const activeSB = state.sideBetCards[0];
-          const yn = Math.random() > 0.5 ? 'YES' : 'NO';
-          state.players = state.players.map(p =>
-            p.id === drafter.id
-              ? { ...p, sideBets: [...(p.sideBets || []), { sideBetId: activeSB.id, title: activeSB.title, chosenYN: yn }] }
-              : p
-          );
-          state.draftIndex += 1;
-          state.draftSubStep = 'TICKET';
-        }
-      }
-
-      if (changed) {
-        localState = checkIfReadyToRace(state);
-      }
+    // ==================== STEP 4: TURN-BY-TURN CARD DRAWING ====================
+    function getCurrentRaceOpener(state) {
+      const idx = state.raceDrawIndex % state.turnOrder.length;
+      const pid = state.turnOrder[idx];
+      return state.players.find(p => p.id === pid) || state.players[0];
     }
 
-    // ==================== RACING & LIVE YES/NO FLIP CHECKER ====================
-    window.drawNextRaceCard = async function() {
+    window.drawNextRaceCard = async function(fromAuto = false) {
       if (!localState || localState.phase !== 'RACING') return;
+      const myId = getMyId();
+      const opener = getCurrentRaceOpener(localState);
+
+      // In manual mode, only the current opener can draw
+      if (!fromAuto && gameMode === 'online' && opener.id !== myId) return;
+      if (!fromAuto && gameMode === 'local' && opener.isBot) return;
+
       let state = JSON.parse(JSON.stringify(localState));
       const logs = [...state.raceLogs];
 
@@ -907,7 +1022,7 @@
       state.lastDrawnCard = card;
 
       const secretNote = card.isSecret ? ` [🤫 การ์ดลับจาก ${card.insertedByName}]` : '';
-      logs.push(`🃏 เปิดได้: ${card.title}${secretNote}`);
+      logs.push(`🃏 ${opener.name} เปิดได้: ${card.title}${secretNote}`);
 
       if (card.type === 'recover_move') {
         const r = state.runners[card.mascotId];
@@ -984,7 +1099,9 @@
         });
       }
 
-      // Check live YES flip conditions during the race
+      // Advance opener turn for next card draw
+      state.raceDrawIndex = (state.raceDrawIndex || 0) + 1;
+
       checkLiveYesConditions(state, logs);
       evaluateFinishers(state, logs);
       state.raceLogs = logs;
@@ -1056,24 +1173,11 @@
       }
     }
 
-    function ensureLiveEvents(state) {
-      if (!state.liveEvents) {
-        state.liveEvents = {
-          anyDq: false,
-          outOfBounds: false,
-          knockedOut: false,
-          finalStretchMoved: false
-        };
-      }
-    }
-
     function checkLiveYesConditions(state, logs) {
-      ensureLiveEvents(state);
       const active = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
       const fallenCount = active.filter(r => r.fallen).length;
       const atSpace9Count = active.filter(r => r.pos === 9).length;
 
-      // Check duplicate positions among active runners (pos > 0 and < finishLine)
       const posCounts = {};
       let twoSameSpace = false;
       active.forEach(r => {
@@ -1093,17 +1197,14 @@
         sb_knocked_out: state.liveEvents.knockedOut
       };
 
-      state.sideBetCards = state.sideBetCards.map(sb => {
-        if (!sb.flippedToYes && condMap[sb.id]) {
-          logs.push(`⚡ พลิกการ์ดเดิมพันเป็นฝั่ง YES: "${sb.title}"`);
-          return { ...sb, flippedToYes: true };
-        }
-        return sb;
-      });
+      const sb = state.activeSideBet;
+      if (sb && !sb.flippedToYes && condMap[sb.id]) {
+        sb.flippedToYes = true;
+        logs.push(`⚡ พลิกการ์ดเดิมพันเป็นฝั่ง YES: "${sb.title}"`);
+      }
     }
 
     function evaluateFinishers(state, logs) {
-      ensureLiveEvents(state);
       const active = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
       const crossed = active.filter(r => r.pos >= state.finishLine);
 
@@ -1128,76 +1229,83 @@
           state.podium.push(r.id);
         });
 
-        // Final end-of-race conditions for remaining side bets
+        // Final side bet evaluation
         const bottom2Ids = state.podium.slice(-2);
         const space8or9Empty = Object.values(state.runners).every(r => r.dq || (r.pos !== 8 && r.pos !== 9));
+        const sb = state.activeSideBet;
 
-        const finalTruth = {
-          sb_bottom2_pig: bottom2Ids.includes('pig'),
-          sb_bottom2_chicken: bottom2Ids.includes('chicken'),
-          sb_bottom2_dog: bottom2Ids.includes('dog'),
-          sb_bottom2_cat: bottom2Ids.includes('cat'),
-          sb_two_fallen: state.sideBetCards.find(s => s.id === 'sb_two_fallen')?.flippedToYes || false,
-          sb_two_before_finish: state.sideBetCards.find(s => s.id === 'sb_two_before_finish')?.flippedToYes || false,
-          sb_any_dq: state.liveEvents.anyDq,
-          sb_final_stretch_move: state.liveEvents.finalStretchMoved,
-          sb_empty_final_on_win: space8or9Empty,
-          sb_out_of_bounds: state.liveEvents.outOfBounds,
-          sb_two_same_space: state.sideBetCards.find(s => s.id === 'sb_two_same_space')?.flippedToYes || false,
-          sb_knocked_out: state.liveEvents.knockedOut
-        };
+        if (sb && !sb.flippedToYes) {
+          const endTruth = {
+            sb_bottom2_pig: bottom2Ids.includes('pig'),
+            sb_bottom2_chicken: bottom2Ids.includes('chicken'),
+            sb_bottom2_dog: bottom2Ids.includes('dog'),
+            sb_bottom2_cat: bottom2Ids.includes('cat'),
+            sb_empty_final_on_win: space8or9Empty
+          };
+          if (endTruth[sb.id]) {
+            sb.flippedToYes = true;
+          }
+        }
 
-        state.sideBetCards = state.sideBetCards.map(sb => ({
-          ...sb,
-          flippedToYes: sb.flippedToYes || Boolean(finalTruth[sb.id])
-        }));
-
+        const actualOutcome = sb?.flippedToYes ? 'YES' : 'NO';
         const multiplier = state.raceNumber === 3 ? 2 : 1;
         const payouts = [];
 
         state.players = state.players.map(p => {
-          let earned = 0;
+          let deltaMoney = 0;
           const details = [];
 
-          // Mascot ticket payouts
-          p.tickets.forEach(pt => {
-            const rankIdx = state.podium.indexOf(pt.mascotId);
-            const ticketObj = state.tickets.find(t => t.id === pt.ticketId);
-            const m = MASCOTS.find(x => x.id === pt.mascotId);
+          // 1. Mascot ticket (Safe vs Risk with minus penalty on unplaced/DQ)
+          if (p.ticket) {
+            const rankIdx = state.podium.indexOf(p.ticket.mascotId); // 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th
+            const ticketObj = state.tickets.find(t => t.id === p.ticket.ticketId);
+            const m = MASCOTS.find(x => x.id === p.ticket.mascotId);
             let basePay = 0;
-            if (rankIdx >= 0 && rankIdx <= 2 && ticketObj) {
-              basePay = pt.side === 'safe' ? ticketObj.safePayouts[rankIdx] : ticketObj.riskPayouts[rankIdx];
+
+            if (p.ticket.mode === 'safe') {
+              basePay = (rankIdx >= 0 && rankIdx <= 2 && ticketObj) ? ticketObj.safePayouts[rankIdx] : 0;
+            } else {
+              // Risk mode: 1st/2nd pay high, 3rd or 4th/DQ incurs minus penalty
+              if (rankIdx === 0 && ticketObj) basePay = ticketObj.riskPayouts[0];
+              else if (rankIdx === 1 && ticketObj) basePay = ticketObj.riskPayouts[1];
+              else basePay = ticketObj ? ticketObj.riskPayouts[2] : -2; // minus value
+            }
+
+            const pay = basePay * multiplier;
+            deltaMoney += pay;
+            const signStr = pay >= 0 ? `+$${pay}` : `-$${Math.abs(pay)}`;
+            details.push(`${m.emoji} ${p.ticket.mode.toUpperCase()} (ที่ ${rankIdx + 1}): ${signStr}`);
+          }
+
+          // 2. Side bet YES/NO (Safe vs Risk with minus penalty if wrong)
+          if (p.sideBet) {
+            const won = p.sideBet.chosenYN === actualOutcome;
+            let basePay = 0;
+            if (p.sideBet.mode === 'safe') {
+              basePay = won ? (actualOutcome === 'YES' ? 4 : 3) : 0;
+            } else {
+              basePay = won ? (actualOutcome === 'YES' ? 7 : 6) : -3; // minus -$3 when wrong on Risk
             }
             const pay = basePay * multiplier;
-            earned += pay;
-            details.push(`${m.emoji} ${pt.side.toUpperCase()} (ที่ ${rankIdx + 1}): +$${pay}`);
-          });
-
-          // Side bet YES/NO payouts
-          (p.sideBets || []).forEach(sbPick => {
-            const sbObj = state.sideBetCards.find(s => s.id === sbPick.sideBetId);
-            const actualOutcome = sbObj?.flippedToYes ? 'YES' : 'NO';
-            const won = sbPick.chosenYN === actualOutcome;
-            const basePay = won ? (actualOutcome === 'YES' ? 4 : 3) : 0;
-            const pay = basePay * multiplier;
-            earned += pay;
-            details.push(`🎯 ${actualOutcome} (${won ? 'ถูก' : 'ผิด'}): +$${pay}`);
-          });
+            deltaMoney += pay;
+            const signStr = pay >= 0 ? `+$${pay}` : `-$${Math.abs(pay)}`;
+            details.push(`🎯 ${p.sideBet.chosenYN}/${p.sideBet.mode.toUpperCase()} (${won ? 'ถูก' : 'ผิด'}): ${signStr}`);
+          }
 
           payouts.push({
             playerId: p.id,
             playerName: p.name,
-            earned,
-            newTotal: p.money + earned,
+            earned: deltaMoney,
+            newTotal: p.money + deltaMoney,
             details
           });
 
-          return { ...p, money: p.money + earned };
+          return { ...p, money: p.money + deltaMoney };
         });
 
         state.lastPayouts = payouts;
         state.phase = state.raceNumber >= 3 ? 'GAME_OVER' : 'RACE_RESULTS';
-        logs.push(`🏁 จบรอบที่ ${state.raceNumber}!`);
+        logs.push(`🏁 จบรอบที่ ${state.raceNumber}! ผลการ์ดเดิมพันคือ: ${actualOutcome}`);
       }
     }
 
@@ -1210,7 +1318,7 @@
         btn.className = 'px-3 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs transition';
         autoRaceTimer = setInterval(() => {
           if (!localState || localState.phase !== 'RACING') return stopAutoRace();
-          drawNextRaceCard();
+          drawNextRaceCard(true);
         }, 1100);
       }
     };
@@ -1229,9 +1337,11 @@
       if (!localState) return;
       if (localState.raceNumber >= 3) {
         const resetPlayers = localState.players.map(p => ({ ...p, money: 10 }));
-        await commitState(setupNewRace({ ...localState, players: resetPlayers }, 1));
+        const fresh = setupNewRace({ ...localState, players: resetPlayers }, 1);
+        await commitState(fresh);
       } else {
-        await commitState(setupNewRace(localState, localState.raceNumber + 1));
+        const nextRace = setupNewRace(localState, localState.raceNumber + 1);
+        await commitState(nextRace);
       }
     };
 
@@ -1258,9 +1368,30 @@
       document.getElementById('non-host-msg').classList.toggle('hidden', isHost);
     }
 
+    function updateSequenceStepPills(phase) {
+      const activeIdx = phase === 'INSERT_HAND' ? 1
+        : phase === 'PICK_TICKET' ? 2
+        : phase === 'PICK_SIDEBET' ? 3
+        : phase === 'RACING' ? 4 : 0;
+
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`step-pill-${i}`);
+        if (!el) continue;
+        if (i === activeIdx) {
+          el.className = 'px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300';
+        } else if (activeIdx > 0 && i < activeIdx) {
+          el.className = 'px-3 py-2 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-emerald-300';
+        } else {
+          el.className = 'px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500';
+        }
+      }
+    }
+
     function renderGame(state) {
       const myId = getMyId();
       const me = state.players.find(p => p.id === myId) || state.players[0];
+
+      updateSequenceStepPills(state.phase);
 
       document.getElementById('hud-race').textContent = state.raceNumber;
       document.getElementById('hud-double-badge').classList.toggle('hidden', state.raceNumber !== 3);
@@ -1271,30 +1402,32 @@
       document.getElementById('hud-discard-count').textContent = (state.discardPile || []).length;
 
       const phaseLabels = {
-        'DRAFT_AND_INSERT': '1️⃣ เลือกตั๋ว & การ์ดเดิมพัน YES/NO',
-        'RACING': '2️⃣ กำลังแข่งขัน',
-        'RACE_RESULTS': '3️⃣ สรุปผลประจำรอบ',
+        'INSERT_HAND': 'ขั้น 1: เลือกการ์ดลับบนมือ',
+        'PICK_TICKET': 'ขั้น 2: เลือกตั๋วมาสคอต (1→N)',
+        'PICK_SIDEBET': 'ขั้น 3: ทาย YES/NO (N→1)',
+        'RACING': 'ขั้น 4: ผลัดกันเปิดการ์ดแข่ง',
+        'RACE_RESULTS': 'สรุปผลประจำรอบ',
         'GAME_OVER': '🏆 จบการแข่งขันทั้ง 3 รอบ!'
       };
       document.getElementById('hud-phase').textContent = phaseLabels[state.phase] || state.phase;
 
       renderRaceTrack(state);
 
-      const isDraft = state.phase === 'DRAFT_AND_INSERT';
-      const isRacing = state.phase === 'RACING';
-      const isResults = state.phase === 'RACE_RESULTS' || state.phase === 'GAME_OVER';
+      document.getElementById('panel-insert-hand').classList.toggle('hidden', state.phase !== 'INSERT_HAND');
+      document.getElementById('panel-pick-ticket').classList.toggle('hidden', state.phase !== 'PICK_TICKET');
+      document.getElementById('panel-pick-sidebet').classList.toggle('hidden', state.phase !== 'PICK_SIDEBET');
+      document.getElementById('panel-racing').classList.toggle('hidden', state.phase !== 'RACING');
+      document.getElementById('panel-results').classList.toggle('hidden', state.phase !== 'RACE_RESULTS' && state.phase !== 'GAME_OVER');
 
-      document.getElementById('panel-deck-prep').classList.toggle('hidden', !isDraft);
-      document.getElementById('panel-betting').classList.toggle('hidden', !isDraft);
-      document.getElementById('panel-racing').classList.toggle('hidden', !isRacing);
-      document.getElementById('panel-results').classList.toggle('hidden', !isResults);
-
-      if (isDraft) {
-        renderDeckPrepAndHand(state, me);
-        renderBettingAndSideBets(state, myId);
-      } else if (isRacing) {
-        renderRacingPanel(state);
-      } else if (isResults) {
+      if (state.phase === 'INSERT_HAND') {
+        renderInsertHandPanel(state, me);
+      } else if (state.phase === 'PICK_TICKET') {
+        renderPickTicketPanel(state, myId);
+      } else if (state.phase === 'PICK_SIDEBET') {
+        renderPickSideBetPanel(state, myId);
+      } else if (state.phase === 'RACING') {
+        renderRacingPanel(state, myId);
+      } else if (state.phase === 'RACE_RESULTS' || state.phase === 'GAME_OVER') {
         renderResultsPanel(state);
       }
 
@@ -1367,10 +1500,8 @@
       }).join('');
     }
 
-    function renderDeckPrepAndHand(state, me) {
+    function renderInsertHandPanel(state, me) {
       document.getElementById('prep-visible-count').textContent = state.visibleDeck.length;
-      document.getElementById('prep-player-count').textContent = state.players.length;
-
       document.getElementById('visible-deck-list').innerHTML = state.visibleDeck.map(c => {
         const m = MASCOTS.find(x => x.id === c.mascotId);
         const cls = m ? m.badgeBg : 'bg-slate-950 text-emerald-200 border-emerald-500/40';
@@ -1382,26 +1513,25 @@
         `;
       }).join('');
 
-      const handBox = document.getElementById('hand-insertion-box');
-      handBox.classList.remove('hidden');
+      const doneCount = state.players.filter(p => p.insertedCard !== null).length;
+      const badge = document.getElementById('insertion-waiting-badge');
+      badge.textContent = `เลือกแล้ว ${doneCount}/${state.players.length} คน`;
 
-      const badge = document.getElementById('insertion-status-badge');
-      if (me?.insertedCard) {
-        badge.textContent = `✅ เลือกแล้ว: ${me.insertedCard.title}`;
-        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-      } else {
-        badge.textContent = '⏳ รอคุณเลือกการ์ดลับ 1 ใบ';
-        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
-      }
-
+      const alreadyPicked = Boolean(me?.insertedCard);
       document.getElementById('my-hand-cards').innerHTML = (me?.hand || []).map(c => {
-        const isSelected = me.insertedCard && me.insertedCard.id === c.id;
+        const isChosen = me.insertedCard && me.insertedCard.id === c.id;
         return `
-          <button onclick="selectSecretCardToInsert('${c.id}')"
-            class="card-hover text-left p-3 rounded-xl border transition ${isSelected ? 'bg-purple-950/70 border-purple-400 ring-2 ring-purple-400/50' : 'bg-slate-950 border-slate-700 hover:border-purple-400/60'}">
+          <button ${alreadyPicked ? 'disabled' : ''} onclick="selectSecretCardToInsert('${c.id}')"
+            class="text-left p-3 rounded-xl border transition ${
+              isChosen
+                ? 'bg-purple-950/80 border-purple-400 ring-2 ring-purple-400/50'
+                : alreadyPicked
+                  ? 'bg-slate-950/50 border-slate-800 opacity-50 cursor-not-allowed'
+                  : 'bg-slate-950 border-slate-700 hover:border-purple-400/70 card-hover cursor-pointer'
+            }">
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">การ์ดลับ</span>
-              ${isSelected ? '<span class="text-xs font-bold text-purple-300">✓ เลือกแล้ว</span>' : ''}
+              ${isChosen ? '<span class="text-xs font-bold text-emerald-300">✓ เลือกแล้ว</span>' : ''}
             </div>
             <div class="text-sm font-bold text-white">${c.title}</div>
             <div class="text-xs text-slate-400 mt-1">${c.desc}</div>
@@ -1410,39 +1540,30 @@
       }).join('');
     }
 
-    function renderBettingAndSideBets(state, myId) {
-      const currentDrafterId = state.draftOrder[state.draftIndex];
-      const drafter = state.players.find(p => p.id === currentDrafterId);
-      const isMyTurn = currentDrafterId === myId;
-      const isTicketStep = isMyTurn && state.draftSubStep === 'TICKET';
-      const isSideBetStep = isMyTurn && state.draftSubStep === 'SIDE_BET';
+    function renderPickTicketPanel(state, myId) {
+      const activeId = state.turnOrder[state.turnIndex];
+      const activePlayer = state.players.find(p => p.id === activeId);
+      const isMyTurn = activeId === myId;
 
-      const banner = document.getElementById('betting-turn-banner');
-      if (!drafter) {
-        banner.textContent = '✅ เลือกตั๋ว & การ์ดเดิมพันครบทุกคนแล้ว!';
-        banner.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold';
-      } else if (isMyTurn) {
-        const stepLabel = state.draftSubStep === 'TICKET' ? 'ขั้นที่ 1: เลือกตั๋วมาสคอต' : 'ขั้นที่ 2: เลือกการ์ด YES/NO';
-        banner.textContent = `🔥 ตาของคุณ! (${stepLabel})`;
-        banner.className = 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black animate-pulse';
-      } else {
-        banner.textContent = `⏳ รอ ${drafter.name} เลือก...`;
-        banner.className = 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold';
-      }
-
-      document.getElementById('step1-status').textContent = isTicketStep ? '👉 ถึงตาคุณเลือกตั๋ว!' : '';
-      document.getElementById('step2-title').className = isSideBetStep
-        ? 'text-xs font-black uppercase tracking-wide text-amber-300 animate-pulse'
-        : 'text-xs font-black uppercase tracking-wide text-sky-300';
+      const banner = document.getElementById('ticket-turn-banner');
+      banner.textContent = isMyTurn
+        ? `🔥 ตาของคุณเลือกตั๋ว! (${state.turnIndex + 1}/${state.turnOrder.length})`
+        : `⏳ รอ ${activePlayer?.name || '...'} เลือกตั๋ว`;
+      banner.className = isMyTurn
+        ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black animate-pulse'
+        : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold';
 
       const multiplier = state.raceNumber === 3 ? 2 : 1;
       document.getElementById('betting-tickets-grid').innerHTML = state.tickets.map(t => {
         const m = MASCOTS.find(x => x.id === t.mascotId);
         const owner = t.claimedBy ? state.players.find(p => p.id === t.claimedBy) : null;
-        const canPick = isTicketStep && !t.claimedBy;
+        const canPick = isMyTurn && !t.claimedBy;
 
         const safePays = t.safePayouts.map(v => `$${v * multiplier}`).join(' / ');
-        const riskPays = t.riskPayouts.map(v => `$${v * multiplier}`).join(' / ');
+        const riskPays = t.riskPayouts.map(v => {
+          const val = v * multiplier;
+          return val < 0 ? `-$${Math.abs(val)}` : `$${val}`;
+        }).join(' / ');
         const tierLabel = t.copyNum === 1 ? 'ใบแรก (เหรียญสูง)' : 'ใบที่ 2 (เหรียญลดลง)';
 
         return `
@@ -1463,16 +1584,16 @@
               </div>
               ${
                 owner
-                  ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${owner.name}</span>`
+                  ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${owner.name} (${owner.ticket.mode.toUpperCase()})</span>`
                   : `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">ว่าง</span>`
               }
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="p-2 rounded-lg border bg-slate-900 border-slate-800 text-slate-300">
+              <div class="p-2 rounded-lg border ${selectedTicketMode === 'safe' && !owner ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">
                 <div class="font-bold text-emerald-300">🛡️ SAFE (1/2/3)</div>
                 <div class="font-black text-xs mt-0.5">${safePays}</div>
               </div>
-              <div class="p-2 rounded-lg border bg-slate-900 border-slate-800 text-slate-300">
+              <div class="p-2 rounded-lg border ${selectedTicketMode === 'risk' && !owner ? 'bg-rose-950/40 border-rose-500/50 text-rose-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">
                 <div class="font-bold text-rose-300">🔥 RISK (1/2/3)</div>
                 <div class="font-black text-xs mt-0.5">${riskPays}</div>
               </div>
@@ -1480,43 +1601,63 @@
           </div>
         `;
       }).join('');
-
-     const sb = state.sideBetCards[0];
-      const boxEl = document.getElementById('active-side-bet-box');
-      if (sb) {
-        const picksSummary = state.players
-          .filter(p => (p.sideBets || []).length > 0)
-          .map(p => {
-            const choices = p.sideBets.map(x => x.chosenYN).join(', ');
-            return `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-300">${p.name}: <strong class="text-amber-300">${choices}</strong></span>`;
-          }).join(' ');
-
-        boxEl.innerHTML = `
-          <div class="p-4 rounded-xl border ${isSideBetStep ? 'bg-sky-950/30 border-sky-400 ring-2 ring-sky-400/30' : 'bg-slate-950 border-slate-800'} space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">การ์ดเดิมพันประจำรอบนี้</span>
-                <div class="text-base font-black text-white mt-1">${sb.title}</div>
-                <p class="text-xs text-slate-400 mt-0.5">${sb.desc}</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button ${isSideBetStep ? '' : 'disabled'} onclick="chooseSingleSideBetYN('YES')"
-                  class="px-4 py-2 rounded-xl font-black text-xs transition ${isSideBetStep ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
-                  ✅ ทาย YES
-                </button>
-                <button ${isSideBetStep ? '' : 'disabled'} onclick="chooseSingleSideBetYN('NO')"
-                  class="px-4 py-2 rounded-xl font-black text-xs transition ${isSideBetStep ? 'bg-rose-500 hover:bg-rose-400 text-white cursor-pointer shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
-                  ❌ ทาย NO
-                </button>
-              </div>
-            </div>
-            ${picksSummary ? `<div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5 items-center"><span class="text-[11px] text-slate-400">คำตอบที่เลือกแล้ว:</span> ${picksSummary}</div>` : ''}
-          </div>
-        `;
-      }
     }
 
-    function renderRacingPanel(state) {
+    function renderPickSideBetPanel(state, myId) {
+      const activeId = state.reverseTurnOrder[state.turnIndex];
+      const activePlayer = state.players.find(p => p.id === activeId);
+      const isMyTurn = activeId === myId;
+
+      const banner = document.getElementById('sidebet-turn-banner');
+      banner.textContent = isMyTurn
+        ? `🔥 ตาของคุณทาย YES/NO! (${state.turnIndex + 1}/${state.reverseTurnOrder.length})`
+        : `⏳ รอ ${activePlayer?.name || '...'} ทาย YES/NO`;
+      banner.className = isMyTurn
+        ? 'px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-black animate-pulse'
+        : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold';
+
+      const sb = state.activeSideBet;
+      const picksSummary = state.players
+        .filter(p => p.sideBet)
+        .map(p => `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-300">${p.name}: <strong class="text-amber-300">${p.sideBet.chosenYN} (${p.sideBet.mode.toUpperCase()})</strong></span>`)
+        .join(' ');
+
+      document.getElementById('active-side-bet-box').innerHTML = `
+        <div class="p-4 rounded-xl border ${isMyTurn ? 'bg-sky-950/30 border-sky-400 ring-2 ring-sky-400/30' : 'bg-slate-950 border-slate-800'} space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">การ์ดเดิมพันประจำรอบนี้</span>
+              <div class="text-base font-black text-white mt-1">${sb.title}</div>
+              <p class="text-xs text-slate-400 mt-0.5">${sb.desc}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button ${isMyTurn ? '' : 'disabled'} onclick="chooseSideBetAnswer('YES')"
+                class="px-4 py-2 rounded-xl font-black text-xs transition ${isMyTurn ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                ✅ เลือก YES
+              </button>
+              <button ${isMyTurn ? '' : 'disabled'} onclick="chooseSideBetAnswer('NO')"
+                class="px-4 py-2 rounded-xl font-black text-xs transition ${isMyTurn ? 'bg-rose-500 hover:bg-rose-400 text-white cursor-pointer shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                ❌ เลือก NO
+              </button>
+            </div>
+          </div>
+          ${picksSummary ? `<div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5 items-center"><span class="text-[11px] text-slate-400">ผู้ที่เลือกแล้ว:</span> ${picksSummary}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderRacingPanel(state, myId) {
+      const opener = getCurrentRaceOpener(state);
+      const isMyTurnToDraw = (gameMode === 'local' && !opener.isBot) || (gameMode === 'online' && opener.id === myId);
+
+      document.getElementById('race-opener-badge').textContent = `ตาเปิดการ์ด: ${opener.name}`;
+      document.getElementById('race-opener-hint').textContent = isMyTurnToDraw
+        ? `ถึงตาคุณ (${opener.name}) กดเปิดการ์ดใบถัดไปแล้ว!`
+        : `กำลังรอ ${opener.name} กดเปิดการ์ด...`;
+
+      const drawBtn = document.getElementById('btn-draw-card');
+      drawBtn.disabled = !isMyTurnToDraw;
+
       const card = state.lastDrawnCard;
       const iconEl = document.getElementById('drawn-card-icon');
       const badgeEl = document.getElementById('drawn-card-badge');
@@ -1541,7 +1682,7 @@
         badgeEl.textContent = `กองเปิด ${state.raceDeck.length} ใบ`;
         secretTagEl.classList.add('hidden');
         titleEl.textContent = 'พร้อมออกสตาร์ท!';
-        descEl.textContent = 'กดปุ่ม "เปิดการ์ดใบถัดไป" เพื่อเริ่มการแข่งขัน';
+        descEl.textContent = 'กดปุ่ม "เปิดการ์ดใบถัดไป" เมื่อถึงตาของคุณ';
       }
 
       document.getElementById('race-log-feed').innerHTML = [...state.raceLogs].reverse().map((line, idx) => `
@@ -1578,17 +1719,21 @@
         `;
       }).join('');
 
-      document.getElementById('payout-breakdown').innerHTML = state.lastPayouts.map(p => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-          <div>
-            <span class="font-bold text-white">${p.playerName}</span>
-            <span class="text-slate-400 ml-2">${p.details.length > 0 ? p.details.join(' | ') : 'ไม่มีการเดิมพัน'}</span>
+      document.getElementById('payout-breakdown').innerHTML = state.lastPayouts.map(p => {
+        const deltaClass = p.earned >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const signStr = p.earned >= 0 ? `+$${p.earned}` : `-$${Math.abs(p.earned)}`;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div>
+              <span class="font-bold text-white">${p.playerName}</span>
+              <span class="text-slate-400 ml-2">${p.details.length > 0 ? p.details.join(' | ') : 'ไม่มีการเดิมพัน'}</span>
+            </div>
+            <div class="font-black ${deltaClass}">
+              ${signStr} <span class="text-slate-400 font-normal">(รวม $${p.newTotal})</span>
+            </div>
           </div>
-          <div class="font-black text-emerald-400">
-            +$${p.earned} <span class="text-slate-400 font-normal">(รวม $${p.newTotal})</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const nextBtn = document.getElementById('btn-next-race');
       nextBtn.textContent = isGameOver
@@ -1600,14 +1745,18 @@
       const sorted = [...state.players].sort((a, b) => b.money - a.money);
       document.getElementById('players-scoreboard').innerHTML = sorted.map((p, idx) => {
         const isMe = p.id === myId;
-        const ticketsHtml = p.tickets.map(pt => {
-          const m = MASCOTS.find(x => x.id === pt.mascotId);
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-bold bg-amber-500/15 text-amber-300 border-amber-500/40">${m.emoji} ${pt.side.toUpperCase()}</span>`;
-        }).join(' ');
+        const m = p.ticket ? MASCOTS.find(x => x.id === p.ticket.mascotId) : null;
+        const ticketBadge = m
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-bold bg-amber-500/15 text-amber-300 border-amber-500/40">${m.emoji} ${p.ticket.mode.toUpperCase()}</span>`
+          : `<span class="text-[11px] text-slate-500">ยังไม่เลือกตั๋ว</span>`;
 
-        const sideBetsHtml = (p.sideBets || []).map(sb => {
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold bg-sky-500/15 text-sky-300 border-sky-500/40">🎯 ${sb.chosenYN}</span>`;
-        }).join(' ');
+        const sideBetBadge = p.sideBet
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold bg-sky-500/15 text-sky-300 border-sky-500/40">🎯 ${p.sideBet.chosenYN} (${p.sideBet.mode.toUpperCase()})</span>`
+          : '';
+
+        const handDoneTag = state.phase === 'INSERT_HAND'
+          ? `<span class="text-[10px] ${p.insertedCard ? 'text-emerald-400' : 'text-amber-400'}">${p.insertedCard ? '✓ สอดการ์ดแล้ว' : 'รอเลือกการ์ด'}</span>`
+          : '';
 
         return `
           <div class="p-3 rounded-xl border ${isMe ? 'bg-slate-950 border-amber-500/50' : 'bg-slate-950/70 border-slate-800'}">
@@ -1617,9 +1766,12 @@
                 <span class="text-sm font-bold text-white">${p.name}</span>
                 ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">คุณ</span>' : ''}
               </div>
-              <span class="text-base font-black text-amber-300">$${p.money}</span>
+              <span class="text-base font-black ${p.money < 0 ? 'text-rose-400' : 'text-amber-300'}">$${p.money}</span>
             </div>
-            <div class="flex flex-wrap gap-1">${ticketsHtml} ${sideBetsHtml}</div>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex flex-wrap gap-1">${ticketBadge} ${sideBetBadge}</div>
+              ${handDoneTag}
+            </div>
           </div>
         `;
       }).join('');
