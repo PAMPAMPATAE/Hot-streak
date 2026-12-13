@@ -3,22 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (สำรับแข่งจริง • แข่งครบอันดับ • ตัวเต็มชัดเจน)</title>
+  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (แอนิเมชันเคลื่อนไหว)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <style>
+    @keyframes mascotHop {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-13px) scale(1.08); }
+      70% { transform: translateY(2px) scale(0.97); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes mascotTurnSpin {
+      0% { transform: scaleX(1) rotate(0deg); }
+      50% { transform: scaleX(0.15) rotate(-10deg); }
+      100% { transform: scaleX(1) rotate(0deg); }
+    }
+    @keyframes mascotFallThud {
+      0% { transform: translateY(-8px) rotate(0deg) scale(1.08); }
+      60% { transform: rotate(98deg) scale(1.02); }
+      100% { transform: rotate(90deg) scale(1); }
+    }
+    @keyframes cellFlashPulse {
+      0% { box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 14px rgba(251, 191, 36, 0.45); }
+      100% { box-shadow: inset 0 0 0 0 rgba(251, 191, 36, 0), 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
     .mascot-body-token {
       position: relative;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 52px;
+      min-width: 54px;
       padding: 3px 6px;
       border-radius: 12px;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, box-shadow 0.25s ease;
       user-select: none;
     }
     .mascot-body-figure {
@@ -28,7 +49,7 @@
       font-size: 1.15rem;
       line-height: 1;
       font-weight: 900;
-      transition: transform 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .mascot-body-token.facing-back .mascot-body-figure {
       transform: scaleX(-1);
@@ -37,6 +58,18 @@
       transform: rotate(90deg);
       border: 2px dashed #fdba74;
       box-shadow: 0 0 14px rgba(251, 146, 60, 0.65);
+    }
+    .mascot-body-token.anim-hop {
+      animation: mascotHop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mascot-body-token.anim-turn {
+      animation: mascotTurnSpin 0.42s ease-in-out;
+    }
+    .mascot-body-token.anim-fall {
+      animation: mascotFallThud 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cell-active-flash {
+      animation: cellFlashPulse 0.65s ease-out;
     }
     .mascot-dir-tag {
       font-size: 9px;
@@ -377,7 +410,7 @@
             </div>
 
             <div id="last-drawn-card-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-              <div id="drawn-card-icon" class="w-16 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-3xl shrink-0 border border-slate-700">
+              <div id="drawn-card-icon" class="w-16 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-xl font-black shrink-0 border border-slate-700">
                 ❓
               </div>
               <div class="flex-1 min-w-0">
@@ -501,6 +534,9 @@
     let selectedSideBetRiskMode = 'safe';
     let autoRaceTimer = null;
 
+    // Tracks transient visual animation per mascot on each draw ('hop' | 'turn' | 'fall' | null)
+    let animActionsByMascot = {};
+
     const MASCOTS = [
       { id: 'pig', name: 'หมู', emoji: '🐷', bodyIcon: '🐽🐷', startPos: 0, swerveDir: 'right', color: 'from-pink-400 to-rose-500', labelColor: 'text-pink-300', badgeBg: 'bg-pink-500/15 text-pink-200 border-pink-500/40' },
       { id: 'dog', name: 'หมา', emoji: '🐶', bodyIcon: '🦴🐶', startPos: 0, swerveDir: 'right', color: 'from-emerald-400 to-green-600', labelColor: 'text-emerald-300', badgeBg: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40' },
@@ -525,6 +561,16 @@
 
     const STAR_SPACES = [3, 6, 8];
     const FINISH_LINE = 10;
+
+    function setMascotAnim(mascotId, animType) {
+      animActionsByMascot[mascotId] = animType;
+      setTimeout(() => {
+        if (animActionsByMascot[mascotId] === animType) {
+          delete animActionsByMascot[mascotId];
+          if (localState) renderRaceTrack(localState);
+        }
+      }, 650);
+    }
 
     function getVisibleCardCountForPlayers(playerCount) {
       const clamped = Math.max(3, Math.min(8, playerCount));
@@ -628,7 +674,7 @@
     }
 
     function setupNewRace(state, raceNum) {
-      // Draw random revealed cards + random 3-card hands from the 53-card deck
+      animActionsByMascot = {};
       const deckPool = shuffleArray(generateFull53Deck());
       const visibleCount = Math.min(deckPool.length, getVisibleCardCountForPlayers(state.players.length));
       const visibleDeck = deckPool.splice(0, visibleCount);
@@ -681,7 +727,7 @@
         finishLine: FINISH_LINE,
         runners,
         visibleDeck,
-        burnedCount: 3, // 3 cards burned after shuffling (revealed + secret hand cards)
+        burnedCount: 3,
         raceDeck: [],
         discardPile: [],
         tickets,
@@ -699,7 +745,6 @@
       };
     }
 
-    // Build race deck from ONLY revealed cards + each player's chosen secret card, shuffled, then burn 3
     function buildRaceDeckFromRevealedAndSecret(state, logs) {
       const secretCards = state.players
         .filter(p => p.insertedCard)
@@ -1066,7 +1111,7 @@
       state.dqOrder.push(mascotId);
 
       const dqCount = state.dqOrder.length;
-      const dqPlace = 5 - dqCount; // 1st DQ -> 4th, 2nd DQ -> 3rd, 3rd DQ -> 2nd
+      const dqPlace = 5 - dqCount;
       state.liveEvents.anyDq = true;
       state.liveEvents.outOfBounds = true;
       logs.push(`❌ ${m.emoji} ${m.name} ตกขอบสนาม แพ้ฟาวล์ (DQ) → ลำดับ DQ ที่ ${dqCount} (อันดับ ${dqPlace})`);
@@ -1077,6 +1122,7 @@
       const actor = localState.players.find(p => p.id === getMyId());
       const actorName = actor ? actor.name : 'ผู้เล่น';
 
+      animActionsByMascot = {};
       let state = JSON.parse(JSON.stringify(localState));
       const logs = [...state.raceLogs];
 
@@ -1106,6 +1152,7 @@
         if (r && !r.dq && r.finishedOrder === null) {
           if (r.fallen) {
             r.fallen = false;
+            setMascotAnim(card.mascotId, 'hop');
             logs.push(`🧍 ${m.emoji} ${m.name} ลุกขึ้นยืนแล้ว!`);
           }
           moveSingleMascot(state, card.mascotId, card.steps, logs);
@@ -1123,6 +1170,7 @@
             if (nextStar !== undefined) {
               const prevPos = r.pos;
               r.pos = nextStar;
+              setMascotAnim(card.mascotId, 'hop');
               checkFinalStretchMovement(state, prevPos, r.pos, logs);
               logs.push(`⭐ ${m.emoji} ${m.name} พุ่งไปหยุดที่ช่องดาว ${nextStar}⭐!`);
               checkFinishOrCollision(state, r, logs);
@@ -1138,6 +1186,7 @@
         const m = MASCOTS.find(x => x.id === card.mascotId);
         if (r && !r.dq && r.finishedOrder === null) {
           r.facing *= -1;
+          setMascotAnim(card.mascotId, 'turn');
           logs.push(`↩️ ${m.emoji} ${m.name} หันหลังกลับ!`);
         }
       } else if (card.type === 'move_swerve') {
@@ -1150,6 +1199,7 @@
             moveSingleMascot(state, card.mascotId, card.steps, logs);
             if (!r.dq && r.finishedOrder === null && !r.fallen) {
               r.facing = card.swerveDir === 'right' ? 1 : -1;
+              setMascotAnim(card.mascotId, 'turn');
               const dirThai = card.swerveDir === 'right' ? 'ปัดขวา' : 'ปัดซ้าย';
               logs.push(`↪️ ${m.emoji} ${m.name} ${dirThai}!`);
             }
@@ -1187,9 +1237,11 @@
       if (!r || r.dq || r.finishedOrder !== null) return;
       if (r.fallen) {
         state.liveEvents.knockedOut = true;
+        setMascotAnim(mascotId, 'fall');
         logs.push(`🥊 ${m.emoji} ${m.name} ล้มซ้ำตอนล้มอยู่! (Knocked Out!)`);
       } else {
         r.fallen = true;
+        setMascotAnim(mascotId, 'fall');
         logs.push(`💥 ${m.emoji} ${m.name} ล้มลง! (ต้องใช้การ์ด Recover จึงจะยืนได้)`);
       }
     }
@@ -1213,6 +1265,7 @@
 
       const prevPos = r.pos;
       r.pos += steps * r.facing;
+      setMascotAnim(mascotId, 'hop');
       checkFinalStretchMovement(state, prevPos, r.pos, logs);
       logs.push(`🐾 ${m.emoji} ${m.name} อยู่ที่ช่อง ${r.pos}`);
 
@@ -1232,6 +1285,7 @@
         const nextRank = Object.values(state.runners).filter(x => !x.dq && x.finishedOrder !== null).length + 1;
         r.finishedOrder = nextRank;
         r.fallen = false;
+        setMascotAnim(r.id, 'hop');
         logs.push(`🏁 ${m.emoji} ${m.name} เข้าเส้นชัยเป็นอันดับที่ ${nextRank}! ตัวที่เหลือแข่งต่อ`);
         return;
       }
@@ -1277,7 +1331,6 @@
       }
     }
 
-    // Race does NOT end when 1st crosses; continues until all non-DQ mascots have finished
     function checkRaceCompletion(state, logs) {
       const activeRemaining = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
       if (activeRemaining.length === 0) {
@@ -1468,7 +1521,7 @@
             : 'border-slate-800 bg-slate-950/80';
 
         return `
-          <div class="p-3 rounded-xl border ${cardBorder} flex items-center justify-between gap-2">
+          <div class="p-3 rounded-xl border ${cardBorder} flex items-center justify-between gap-2 transition-all duration-300">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-xl font-black shrink-0">${m.bodyIcon}</span>
               <div class="min-w-0">
@@ -1535,6 +1588,7 @@
 
       container.innerHTML = MASCOTS.map(m => {
         const r = state.runners[m.id];
+        const activeAnim = animActionsByMascot[m.id] || null;
 
         let statusPill = `<span class="status-pill status-normal">✅ ปกติ</span>`;
         if (r.dq) {
@@ -1556,10 +1610,14 @@
           let cellClasses = 'track-cell';
           if (isStar) cellClasses += ' star-cell';
           if (isFinish) cellClasses += ' finish-cell';
+          if (hasRunnerHere && activeAnim) cellClasses += ' cell-active-flash';
 
           let bodyClasses = `mascot-body-token bg-gradient-to-br ${m.color}`;
           if (r.facing === -1) bodyClasses += ' facing-back';
           if (r.fallen) bodyClasses += ' is-fallen';
+          if (activeAnim === 'hop') bodyClasses += ' anim-hop';
+          if (activeAnim === 'turn') bodyClasses += ' anim-turn';
+          if (activeAnim === 'fall') bodyClasses += ' anim-fall';
 
           const dirLabel = r.fallen
             ? '💥 ล้ม'
