@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (หมู หมา แมว ไก่)</title>
+  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (สำรับ 53 ใบ)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
@@ -14,14 +14,14 @@
   <header class="border-b border-slate-800/90 bg-slate-950/85 backdrop-blur sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-amber-400 to-sky-500 flex items-center justify-center text-2xl shadow-lg">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-emerald-500 to-sky-500 flex items-center justify-center text-2xl shadow-lg">
           🏁
         </div>
         <div>
-          <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-pink-300 via-amber-300 to-sky-300 bg-clip-text text-transparent">
-            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">หมู • หมา • แมว • ไก่</span>
+          <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-pink-300 via-emerald-300 to-yellow-300 bg-clip-text text-transparent">
+            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">สำรับ 53 ใบ • หมู • หมา(เขียว) • แมว • ไก่</span>
           </h1>
-          <p class="text-xs text-slate-400">ช่องดาว ⭐ • ล้มต้องใช้การ์ดลุก • ตั๋วลดเหรียญตามลำดับ • สับกองทิ้งวนใหม่</p>
+          <p class="text-xs text-slate-400">จุดเริ่มคงที่ตามต้นฉบับ • การ์ดตัวละคร 44 ใบ + การ์ดส่วนกลาง 9 ใบ</p>
         </div>
       </div>
 
@@ -30,7 +30,7 @@
           ⏳ กำลังเชื่อมต่อ Firebase...
         </span>
         <button onclick="toggleRulesModal(true)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          📖 กติกาฉบับอัปเดต
+          📖 รายละเอียดสำรับ 53 ใบ
         </button>
         <button id="btn-leave-room" onclick="leaveGame()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 transition">
           🚪 ออกจากห้อง
@@ -47,7 +47,7 @@
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl">
         <div class="text-center mb-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
-            ⭐ สนามแข่ง 4 ขาพร้อมระเบิดความป่วน!
+            🃏 สำรับต้นฉบับ 53 ใบ (44 การ์ดมาสคอต + 9 การ์ดส่วนกลาง)
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-white">เลือกโหมดการเล่น</h2>
           <p class="text-sm text-slate-400 mt-1">เล่นกับบอท AI หรือเปิดห้องเล่นกับเพื่อนผ่าน Firebase ได้ทันที</p>
@@ -65,7 +65,7 @@
               <div class="text-2xl mb-2">🤖</div>
               <h3 class="text-lg font-bold text-white">เล่นคนเดียว vs บอท AI</h3>
               <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                ทดสอบกติกาใหม่ได้ทันที บอทจะเลือกตั๋วตามมูลค่าเหรียญที่ลดลง แอบยัดการ์ดลุก/การ์ดดาว และแข่งจนครบ 3 รอบ
+                เริ่มเล่นได้ทันทีตามสำรับ 53 ใบ บอทจะเลือกตั๋วตามมูลค่าเหรียญที่ลดลงและแอบสอดการ์ดลับเข้ากอง
               </p>
               <div class="mt-4">
                 <label class="block text-xs text-slate-400 mb-1">จำนวนบอท AI คู่แข่ง</label>
@@ -86,7 +86,7 @@
               <div class="text-2xl mb-2">🌐</div>
               <h3 class="text-lg font-bold text-white">เล่นออนไลน์กับเพื่อน</h3>
               <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                สร้างห้องแล้วส่งรหัสให้เพื่อนเข้ามาร่วมวง ซิงค์สถานะสนาม ช่องดาว การ์ดล้ม/ลุก และเหรียญแบบเรียลไทม์
+                สร้างห้องแล้วส่งรหัสให้เพื่อนเข้ามาร่วมวง ซิงค์สถานะสนาม การ์ด 53 ใบ และการปัดทิศ Swerve แบบเรียลไทม์
               </p>
               <div class="mt-4 space-y-2.5">
                 <button onclick="createOnlineRoom()" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
@@ -108,7 +108,7 @@
 
       <!-- 4 Mascots Preview -->
       <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5">
-        <h3 class="text-sm font-bold text-slate-300 mb-3">🐾 ตัวละครมาสคอตทั้ง 4 ตัว</h3>
+        <h3 class="text-sm font-bold text-slate-300 mb-3">🐾 มาสคอตทั้ง 4 ตัว (จุดออกตัวคงที่ตามต้นฉบับ)</h3>
         <div id="lobby-mascots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
       </div>
     </section>
@@ -182,10 +182,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              🏟️ สนามแข่ง (ช่อง 0 ถึงเส้นชัยช่อง 10)
+              🏟️ สนามแข่ง (เส้นชัยช่องที่ 10 • จุดเริ่มคงที่ทุกรอบ)
             </h3>
             <p class="text-[11px] text-slate-400 mt-0.5">
-              ⭐ หยุดที่ช่องดาว = ได้โบนัสพุ่งเพิ่ม! | ⚠️ ล้ม = ต้องใช้ <strong>การ์ดลุกขึ้น</strong> เท่านั้น | ↩️ หันหลัง = ตัวอักษรกลับด้าน | ❌ ตกหลังช่อง 0 = แพ้ฟาวล์ (DQ)
+              หมู/หมา ปัดขวา (Swerve Right) | แมว/ไก่ ปัดซ้าย (Swerve Left) | ล้มต้องใช้การ์ดลุกขึ้น (Recover) | ตกต่ำกว่าช่อง 0 = แพ้ฟาวล์ (DQ)
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
@@ -207,8 +207,8 @@
           <!-- PHASE 1: VISIBLE DECK PREVIEW + SECRET HAND INSERTION -->
           <div id="panel-deck-prep" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div>
-              <h3 class="text-base font-bold text-white">🃏 กองการ์ดวิ่งประจำรอบนี้</h3>
-              <p class="text-xs text-slate-400">เผาทิ้งลับ 3 ใบ หากการ์ดหมดกองระบบจะนำ "กองการ์ดที่ใช้แล้ว" มาสับรวมและเล่นต่อจนรู้ผลอันดับ!</p>
+              <h3 class="text-base font-bold text-white">🃏 กองการ์ดวิ่งประจำรอบนี้ (จากสำรับต้นฉบับ 53 ใบ)</h3>
+              <p class="text-xs text-slate-400">เผาทิ้งลับ 3 ใบ หากการ์ดหมดกองระบบจะนำกองทิ้งมาสับวนใหม่จนรู้ผลแพ้ชนะ</p>
             </div>
 
             <div id="visible-deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
@@ -228,8 +228,8 @@
           <div id="panel-betting" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-bold text-white">🎟️ ตลาดตั๋วเดิมพัน (หยิบแล้วเหรียญของตัวนั้นจะลดลง!)</h3>
-                <p class="text-xs text-slate-400">ยิ่งมีคนหยิบตั๋วตัวไหนก่อน เหรียญรางวัลของตั๋วตัวนั้นจะลดหลั่นลงตามลำดับการหยิบ</p>
+                <h3 class="text-base font-bold text-white">🎟️ ตลาดตั๋วเดิมพัน (หยิบแล้วเหรียญของตัวนั้นจะลดลง)</h3>
+                <p class="text-xs text-slate-400">ตั๋วใบที่ 2 ของตัวละครแต่ละตัวจะมีมูลค่าเหรียญน้อยกว่าใบแรก</p>
               </div>
               <div id="betting-turn-banner" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
                 ตาของ: ...
@@ -259,7 +259,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-white">🎬 ช่วงเวลาแห่งการแข่งขัน</h3>
-                <p class="text-xs text-slate-400">เปิดการ์ดทีละใบ ลุ้นช่องดาว ⭐ การ์ดล้ม/การ์ดลุก และการสับกองทิ้งวนใหม่</p>
+                <p class="text-xs text-slate-400">เปิดการ์ดทีละใบ ลุ้นการปัดทิศ Swerve การ์ดลุกขึ้น (Recover) และการ์ดส่วนกลางทั้ง 9 ใบ</p>
               </div>
               <div class="flex items-center gap-2">
                 <button id="btn-draw-card" onclick="drawNextRaceCard()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg transition">
@@ -335,17 +335,29 @@
   <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-lg font-black text-amber-400">📖 กติกาการเล่น Hot Streak (อัปเดตใหม่)</h3>
+        <h3 class="text-lg font-black text-amber-400">📖 โครงสร้างสำรับ 53 ใบ & กติกาต้นฉบับ</h3>
         <button onclick="toggleRulesModal(false)" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
-          <li><strong class="text-white">4 มาสคอต:</strong> หมู (ชมพู 🐷), หมา (แดง 🐶), แมว (ฟ้า 🐱), ไก่ (เหลือง 🐔) — ตัวอักษรและกรอบสถานะจะเปลี่ยนชัดเจนเมื่อล้มหรือหันหลังกลับ</li>
-          <li><strong class="text-yellow-300">ช่องดาว (Star Spaces) & สุ่มจุดเริ่มรอบ 2+:</strong> หลังจบรอบที่ 1 จุดเริ่มต้นของแต่ละตัวจะถูก <strong>สุ่มใหม่</strong> เพื่อแก้ปัญหาช่องริมเสียเปรียบ และเมื่อหยุดที่ <strong>ช่องดาว ⭐</strong> จะเกิดเอฟเฟกต์ตามการ์ดดาว</li>
-          <li><strong class="text-orange-300">ล้มต้องใช้ "การ์ดลุกขึ้น":</strong> หากตัวไหนล้ม จะไม่หายล้มเองจากการรอ 1 เทิร์น แต่ต้องใช้ <strong>การ์ดลุกขึ้น (Stand Up)</strong> เท่านั้นจึงจะกลับมาวิ่งต่อได้!</li>
-          <li><strong class="text-amber-300">ตั๋วลดเหรียญเมื่อถูกหยิบ:</strong> ทุกครั้งที่มีคนหยิบตั๋วของมาสคอตตัวใด มูลค่าเหรียญของตั๋วใบถัดไปของตัวนั้นจะ <strong>ลดลง</strong> ตามลำดับ</li>
-          <li><strong class="text-sky-300">การ์ดหมดกอง = สับกองทิ้งวนใหม่:</strong> เมื่อเปิดการ์ดในกองจนหมด จะนำ <strong>กองการ์ดที่ใช้แล้ว</strong> มาสับรวมกันแล้วเปิดต่อจนกว่าจะได้ผลแพ้ชนะของรอบนั้น!</li>
-        </ul>
+        <p><strong class="text-white">สำรับแข่ง 53 ใบ:</strong> การ์ดมาสคอตตัวละ 11 ใบ (รวม 44 ใบ) + การ์ดส่วนกลาง 9 ใบ</p>
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+          <p class="font-bold text-amber-300">การ์ดประจำมาสคอต (11 ใบต่อตัว):</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400">
+            <li><strong>Recover Then 2</strong> (กรอบเริ่มพิเศษ), <strong>Recover Then 1</strong></li>
+            <li><strong>3</strong>, <strong>2</strong>, <strong>-2</strong>, <strong>Star</strong>, <strong>Fall Down</strong>, <strong>Turn Around</strong></li>
+            <li><strong>1 Then Swerve</strong>, <strong>2 Then Swerve</strong>, <strong>3 Then Swerve</strong> — ปัดขวา (Right) สำหรับ <strong>หมู</strong> และ <strong>หมา(เขียว)</strong>; ปัดซ้าย (Left) สำหรับ <strong>แมว</strong> และ <strong>ไก่</strong></li>
+          </ul>
+        </div>
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+          <p class="font-bold text-emerald-300">การ์ดส่วนกลาง (9 ใบ — มีผลกับทุกตัว):</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400">
+            <li><strong>Recover Then 2</strong> (1 ใบ), <strong>Recover Then 3</strong> (1 ใบ)</li>
+            <li><strong>1</strong> (×2 ใบ), <strong>2</strong> (×2 ใบ), <strong>3</strong> (×2 ใบ), <strong>-2</strong> (1 ใบ)</li>
+          </ul>
+        </div>
+        <p class="text-xs text-slate-400">
+          * จุดออกตัวคงที่ทุกรอบตามต้นฉบับ (ไม่สุ่มจุดเริ่มใหม่หลังจบรอบ 1) และเมื่อการ์ดหมดกองจะสับกองทิ้งวนใหม่จนรู้ผล
+        </p>
       </div>
       <div class="pt-2 text-right">
         <button onclick="toggleRulesModal(false)" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">
@@ -382,12 +394,14 @@
     let selectedBetSide = 'safe';
     let autoRaceTimer = null;
 
-    // 1. Mascots: หมู (Pink), หมา (Red), แมว (Blue), ไก่ (Yellow)
+    // 4 Mascots: หมู (Pink), หมา (Green), แมว (Blue), ไก่ (Yellow)
+    // Fixed starting positions (0) and Swerve direction:
+    // Right swerve for pig & dog (Gobbler/Hurley mapping); Left swerve for cat & chicken (Dangle/Mum mapping)
     const MASCOTS = [
-      { id: 'pig', name: 'หมู', emoji: '🐷', color: 'from-pink-400 to-rose-500', labelColor: 'text-pink-300', badgeBg: 'bg-pink-500/15 text-pink-200 border-pink-500/40' },
-      { id: 'dog', name: 'หมา', emoji: '🐶', color: 'from-red-500 to-rose-700', labelColor: 'text-red-300', badgeBg: 'bg-red-500/15 text-red-200 border-red-500/40' },
-      { id: 'cat', name: 'แมว', emoji: '🐱', color: 'from-sky-400 to-blue-600', labelColor: 'text-sky-300', badgeBg: 'bg-sky-500/15 text-sky-200 border-sky-500/40' },
-      { id: 'chicken', name: 'ไก่', emoji: '🐔', color: 'from-yellow-300 to-amber-500', labelColor: 'text-yellow-300', badgeBg: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40' }
+      { id: 'pig', name: 'หมู', emoji: '🐷', startPos: 0, swerveDir: 'right', color: 'from-pink-400 to-rose-500', labelColor: 'text-pink-300', badgeBg: 'bg-pink-500/15 text-pink-200 border-pink-500/40' },
+      { id: 'dog', name: 'หมา', emoji: '🐶', startPos: 0, swerveDir: 'right', color: 'from-emerald-400 to-green-600', labelColor: 'text-emerald-300', badgeBg: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40' },
+      { id: 'cat', name: 'แมว', emoji: '🐱', startPos: 0, swerveDir: 'left', color: 'from-sky-400 to-blue-600', labelColor: 'text-sky-300', badgeBg: 'bg-sky-500/15 text-sky-200 border-sky-500/40' },
+      { id: 'chicken', name: 'ไก่', emoji: '🐔', startPos: 0, swerveDir: 'left', color: 'from-yellow-300 to-amber-500', labelColor: 'text-yellow-300', badgeBg: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40' }
     ];
 
     const STAR_SPACES = [3, 6, 8];
@@ -409,12 +423,13 @@
 
     const lobbyMascotsEl = document.getElementById('lobby-mascots');
     MASCOTS.forEach(m => {
+      const swerveText = m.swerveDir === 'right' ? 'ปัดขวา (Swerve Right)' : 'ปัดซ้าย (Swerve Left)';
       lobbyMascotsEl.innerHTML += `
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-gradient-to-br ${m.color} flex items-center justify-center text-2xl shadow">${m.emoji}</div>
           <div>
             <div class="text-sm font-bold ${m.labelColor}">${m.name}</div>
-            <div class="text-[11px] text-slate-400">พร้อมลงสนามแข่ง</div>
+            <div class="text-[11px] text-slate-400">เริ่มช่อง ${m.startPos} • ${swerveText}</div>
           </div>
         </div>
       `;
@@ -434,57 +449,50 @@
       return copy;
     }
 
-    // 2 & 3. Deck with Star rule, Stand-up recovery cards, and Turn-around cards
-    function generateRaceDeck() {
+    // Exact 53-Card Deck: 44 Mascot Cards (11 per mascot) + 9 All-Mascot Cards
+    function generateFull53Deck() {
       const cards = [];
-      let idCounter = 1;
+      let idx = 1;
 
+      // 44 Mascot Cards (11 each)
       MASCOTS.forEach(m => {
-        cards.push({ id: `c_${idCounter++}`, type: 'move', mascotId: m.id, steps: 2, title: `${m.name} เดิน +2`, desc: `ขยับ 2 ช่องตามทิศที่หันอยู่ (หยุดช่องดาว ⭐ ได้โบนัส)`, isSecret: false });
-        cards.push({ id: `c_${idCounter++}`, type: 'move', mascotId: m.id, steps: 3, title: `${m.name} วิ่ง +3`, desc: `ขยับ 3 ช่องตามทิศที่หันอยู่ (หยุดช่องดาว ⭐ ได้โบนัส)`, isSecret: false });
-        cards.push({ id: `c_${idCounter++}`, type: 'move_turn', mascotId: m.id, steps: 1, title: `${m.name} เดิน +1 แล้วหันหลัง`, desc: `ขยับ 1 ช่อง แล้วหันหลังกลับทันที`, isSecret: false });
-        // Stand-up recovery card specifically for when a mascot falls down
-        cards.push({ id: `c_${idCounter++}`, type: 'stand_up', mascotId: m.id, steps: 0, title: `🧍 ${m.name} ลุกขึ้นยืน!`, desc: `หาก ${m.name} กำลังล้มอยู่ จะลุกขึ้นยืนพร้อมวิ่งต่อได้ทันที`, isSecret: false });
+        const dirLabel = m.swerveDir === 'right' ? 'ปัดขวา' : 'ปัดซ้าย';
+
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'recover_move', mascotId: m.id, steps: 2, specialStart: true, title: `${m.emoji} ${m.name}: Recover Then 2`, desc: `ลุกขึ้น (ถ้าล้ม) แล้วเดิน 2 ช่อง [กรอบเริ่มพิเศษ]`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'recover_move', mascotId: m.id, steps: 1, specialStart: false, title: `${m.emoji} ${m.name}: Recover Then 1`, desc: `ลุกขึ้น (ถ้าล้ม) แล้วเดิน 1 ช่อง`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move', mascotId: m.id, steps: 3, title: `${m.emoji} ${m.name}: +3`, desc: `เดินหน้า 3 ช่องตามทิศที่หันอยู่`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move', mascotId: m.id, steps: 2, title: `${m.emoji} ${m.name}: +2`, desc: `เดินหน้า 2 ช่องตามทิศที่หันอยู่`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move', mascotId: m.id, steps: -2, title: `${m.emoji} ${m.name}: -2`, desc: `ถอยหลัง 2 ช่อง (ไม่เปลี่ยนทิศหัน)`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'star', mascotId: m.id, steps: 1, title: `${m.emoji} ${m.name}: Star`, desc: `พุ่งไปช่องดาว ⭐ ถัดไป (หรือเดิน +1)`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'fall_down', mascotId: m.id, steps: 0, title: `${m.emoji} ${m.name}: Fall Down`, desc: `${m.name} ล้มลง (ต้องใช้ Recover จึงจะลุก)`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'turn_around', mascotId: m.id, steps: 0, title: `${m.emoji} ${m.name}: Turn Around`, desc: `${m.name} หันหลังกลับทิศ`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move_swerve', mascotId: m.id, steps: 1, swerveDir: m.swerveDir, title: `${m.emoji} ${m.name}: 1 Then Swerve (${dirLabel})`, desc: `เดิน 1 ช่อง แล้วปัดทิศ (${dirLabel})`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move_swerve', mascotId: m.id, steps: 2, swerveDir: m.swerveDir, title: `${m.emoji} ${m.name}: 2 Then Swerve (${dirLabel})`, desc: `เดิน 2 ช่อง แล้วปัดทิศ (${dirLabel})`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move_swerve', mascotId: m.id, steps: 3, swerveDir: m.swerveDir, title: `${m.emoji} ${m.name}: 3 Then Swerve (${dirLabel})`, desc: `เดิน 3 ช่อง แล้วปัดทิศ (${dirLabel})`, isSecret: false });
       });
 
-      // Star & chaos cards
-      cards.push({ id: `c_${idCounter++}`, type: 'star_boost', mascotId: null, steps: 2, title: `⭐ ดาวนำโชคพุ่ง +2!`, desc: `ตัวที่อยู่บนช่องดาว ⭐ หรือใกล้ดาวที่สุดพุ่งไปข้างหน้า 2 ช่อง`, isSecret: false });
-      cards.push({ id: `c_${idCounter++}`, type: 'leader_fall', mascotId: null, steps: 0, title: `💥 ผู้นำสะดุดล้ม!`, desc: `ตัวที่นำอยู่หน้าสุดล้มลง (ต้องใช้การ์ดลุกขึ้นจึงจะยืนได้)`, isSecret: false });
-      cards.push({ id: `c_${idCounter++}`, type: 'stand_all_fallen', mascotId: null, steps: 0, title: `📣 เสียงนกหวีดปลุกให้ลุก!`, desc: `ตัวละครทุกตัวที่ล้มอยู่ลุกขึ้นยืนพร้อมกัน`, isSecret: false });
-      cards.push({ id: `c_${idCounter++}`, type: 'turn_all_back', mascotId: null, steps: 0, title: `🔄 กลับทิศหันหน้าใหม่!`, desc: `ตัวที่หันหลังอยู่กลับมาหันหน้าไปทางเส้นชัย`, isSecret: false });
+      // 9 All-Mascot Cards
+      cards.push({ id: `c_${idx++}`, scope: 'all', type: 'recover_move_all', mascotId: null, steps: 2, title: `🌐 ทุกตัว: Recover Then 2`, desc: `ทุกตัวลุกขึ้น (ถ้าล้ม) แล้วเดิน 2 ช่อง`, isSecret: false });
+      cards.push({ id: `c_${idx++}`, scope: 'all', type: 'recover_move_all', mascotId: null, steps: 3, title: `🌐 ทุกตัว: Recover Then 3`, desc: `ทุกตัวลุกขึ้น (ถ้าล้ม) แล้วเดิน 3 ช่อง`, isSecret: false });
 
-      const shuffled = shuffleArray(cards);
-      const burned = shuffled.splice(0, 3);
-      return { visibleDeck: shuffled, burnedCount: burned.length };
+      [1, 1, 2, 2, 3, 3].forEach((stepVal) => {
+        cards.push({ id: `c_${idx++}`, scope: 'all', type: 'move_all', mascotId: null, steps: stepVal, title: `🌐 ทุกตัว: +${stepVal}`, desc: `มาสคอตทุกตัวเดินหน้า ${stepVal} ช่อง`, isSecret: false });
+      });
+
+      cards.push({ id: `c_${idx++}`, scope: 'all', type: 'move_all', mascotId: null, steps: -2, title: `🌐 ทุกตัว: -2`, desc: `มาสคอตทุกตัวถอยหลัง 2 ช่อง`, isSecret: false });
+
+      return cards; // Total = 44 + 9 = 53 cards
     }
 
-    function generatePlayerHand(playerId) {
-      const pool = [
-        { type: 'stand_up', mascotId: 'pig', steps: 0, title: `🧍 ลุกขึ้น: หมู`, desc: `ให้ "หมู" ที่ล้มอยู่ลุกขึ้นยืนทันที` },
-        { type: 'stand_up', mascotId: 'dog', steps: 0, title: `🧍 ลุกขึ้น: หมา`, desc: `ให้ "หมา" ที่ล้มอยู่ลุกขึ้นยืนทันที` },
-        { type: 'stand_up', mascotId: 'cat', steps: 0, title: `🧍 ลุกขึ้น: แมว`, desc: `ให้ "แมว" ที่ล้มอยู่ลุกขึ้นยืนทันที` },
-        { type: 'stand_up', mascotId: 'chicken', steps: 0, title: `🧍 ลุกขึ้น: ไก่`, desc: `ให้ "ไก่" ที่ล้มอยู่ลุกขึ้นยืนทันที` },
-        { type: 'move', mascotId: 'pig', steps: 3, title: `🐷 หมูเร่งเครื่อง +3`, desc: `สั่งให้หมูขยับเพิ่ม 3 ช่อง` },
-        { type: 'move', mascotId: 'dog', steps: 3, title: `🐶 หมาเร่งเครื่อง +3`, desc: `สั่งให้หมาขยับเพิ่ม 3 ช่อง` },
-        { type: 'move', mascotId: 'cat', steps: 3, title: `🐱 แมวเร่งเครื่อง +3`, desc: `สั่งให้แมวขยับเพิ่ม 3 ช่อง` },
-        { type: 'move', mascotId: 'chicken', steps: 3, title: `🐔 ไก่เร่งเครื่อง +3`, desc: `สั่งให้ไก่ขยับเพิ่ม 3 ช่อง` },
-        { type: 'sabotage_turn', mascotId: 'pig', steps: 0, title: `↩️ สั่งหมูหันหลัง`, desc: `บังคับให้หมูหันหลังกลับทันที` },
-        { type: 'sabotage_turn', mascotId: 'dog', steps: 0, title: `↩️ สั่งหมาหันหลัง`, desc: `บังคับให้หมาหันหลังกลับทันที` },
-        { type: 'sabotage_turn', mascotId: 'cat', steps: 0, title: `↩️ สั่งแมวหันหลัง`, desc: `บังคับให้แมวหันหลังกลับทันที` },
-        { type: 'sabotage_turn', mascotId: 'chicken', steps: 0, title: `↩️ สั่งไก่หันหลัง`, desc: `บังคับให้ไก่หันหลังกลับทันที` },
-        { type: 'leader_fall', mascotId: null, steps: 0, title: `💥 ดักขาผู้นำให้ล้ม!`, desc: `ทำให้ตัวที่นำอยู่หน้าสุดล้มลงทันที` }
-      ];
-
-      return shuffleArray(pool).slice(0, 3).map((c, idx) => ({
+    function generatePlayerHand(playerId, deckPool) {
+      const sample = shuffleArray(deckPool).slice(0, 3);
+      return sample.map((c, idx) => ({
         ...c,
         id: `hand_${playerId}_${Date.now()}_${idx}`,
         isSecret: true
       }));
     }
 
-    // 4. Tickets with decreasing coin value as each copy is picked
-    // Copy #1: Safe [5, 3, 2], Risk [9, 5, 0]
-    // Copy #2: Safe [3, 2, 1], Risk [6, 3, 0] (lower coin value!)
     function generateTicketsPool() {
       const tickets = [];
       MASCOTS.forEach(m => {
@@ -515,11 +523,13 @@
       return [...forward, ...[...forward].reverse()];
     }
 
-    // 2. Randomize start position after Round 1 (Round 2 & 3 start at random pos 0..2)
+    // Fixed starting position (0) every race, same as original
     function setupNewRace(state, raceNum) {
-      const { visibleDeck, burnedCount } = generateRaceDeck();
-      const tickets = generateTicketsPool();
+      const full53 = shuffleArray(generateFull53Deck());
+      const burnedCount = 3;
+      full53.splice(0, burnedCount); // Burn 3 cards secretly
 
+      const tickets = generateTicketsPool();
       const offset = (raceNum - 1) % state.players.length;
       const rotatedPlayers = [
         ...state.players.slice(offset),
@@ -528,33 +538,23 @@
       const rotatedDraftOrder = buildSnakeDraftOrder(rotatedPlayers);
 
       const runners = {};
-      const startNotes = [];
-
       MASCOTS.forEach(m => {
-        const startPos = raceNum === 1 ? 0 : Math.floor(Math.random() * 3); // 0, 1, or 2 in rounds 2+
         runners[m.id] = {
           id: m.id,
-          pos: startPos,
+          pos: m.startPos, // Always 0
           facing: 1,
           fallen: false,
           dq: false,
           finishedOrder: null
         };
-        if (raceNum > 1) {
-          startNotes.push(`${m.emoji} ${m.name} เริ่มช่อง ${startPos}`);
-        }
       });
 
       const updatedPlayers = state.players.map(p => ({
         ...p,
         tickets: [],
-        hand: generatePlayerHand(p.id),
+        hand: generatePlayerHand(p.id, full53),
         insertedCard: null
       }));
-
-      const randomStartMsg = raceNum > 1
-        ? ` 🎲 สุ่มจุดออกตัวรอบที่ ${raceNum}: ${startNotes.join(' | ')}`
-        : '';
 
       return {
         ...state,
@@ -562,7 +562,7 @@
         phase: 'DRAFT_AND_INSERT',
         finishLine: FINISH_LINE,
         runners,
-        visibleDeck,
+        visibleDeck: full53,
         burnedCount,
         raceDeck: [],
         discardPile: [],
@@ -571,7 +571,7 @@
         draftIndex: 0,
         players: updatedPlayers,
         lastDrawnCard: null,
-        raceLogs: [`🏁 เริ่มการแข่งขันรอบที่ ${raceNum}/3!${randomStartMsg}`],
+        raceLogs: [`🏁 เริ่มการแข่งขันรอบที่ ${raceNum}/3! จุดเริ่มต้นทุกตัวอยู่ที่ช่อง 0 (คงที่ตามต้นฉบับ)`],
         podium: [],
         lastPayouts: []
       };
@@ -737,14 +737,12 @@
           : p
       );
 
-      let nextState = {
+      let nextState = checkIfReadyToRace({
         ...localState,
         tickets: updatedTickets,
         players: updatedPlayers,
         draftIndex: localState.draftIndex + 1
-      };
-
-      nextState = checkIfReadyToRace(nextState);
+      });
       await commitState(nextState);
     };
 
@@ -800,7 +798,6 @@
         if (!drafter || !drafter.isBot) break;
 
         changed = true;
-        // Bots prefer highest-value unclaimed tickets first (copy #1 has higher coin value than copy #2)
         const available = state.tickets.filter(t => !t.claimedBy).sort((a, b) => a.copyNum - b.copyNum);
         const chosen = available[0];
         const side = Math.random() > 0.5 ? 'safe' : 'risk';
@@ -821,25 +818,22 @@
       }
     }
 
-    // ==================== RACING ENGINE (STAR + RECOVERY + RESHUFFLE DISCARD) ====================
+    // ==================== RACING ENGINE ====================
     window.drawNextRaceCard = async function() {
       if (!localState || localState.phase !== 'RACING') return;
       let state = JSON.parse(JSON.stringify(localState));
       const logs = [...state.raceLogs];
 
-      // 5. When deck runs out, shuffle discardPile back into raceDeck and keep racing!
       if (state.raceDeck.length === 0) {
         if (state.discardPile.length > 0) {
           state.raceDeck = shuffleArray(state.discardPile);
           state.discardPile = [];
           logs.push(`♻️ การ์ดหมดกอง! นำกองทิ้ง ${state.raceDeck.length} ใบมาสับรวมแล้วแข่งต่อจนรู้ผล!`);
         } else {
-          // Fallback if literally no cards exist anywhere: advance highest runner to finish
           const active = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
           if (active.length > 0) {
             active.sort((a, b) => b.pos - a.pos);
             active[0].pos = state.finishLine;
-            logs.push(`🏁 การ์ดหมดเกลี้ยง ตัดสินจากตำแหน่งหน้าสุด!`);
             evaluateFinishers(state, logs);
           }
           state.raceLogs = logs;
@@ -855,61 +849,81 @@
       const secretNote = card.isSecret ? ` [🤫 การ์ดลับจาก ${card.insertedByName}]` : '';
       logs.push(`🃏 เปิดได้: ${card.title}${secretNote}`);
 
-      if (card.type === 'move' || card.type === 'move_turn') {
-        moveSingleMascot(state, card.mascotId, card.steps, logs);
-        const r = state.runners[card.mascotId];
-        if (card.type === 'move_turn' && r && !r.dq && r.finishedOrder === null) {
-          r.facing *= -1;
-          const m = MASCOTS.find(x => x.id === r.id);
-          logs.push(`↩️ ${m.emoji} ${m.name} หันหลังกลับ!`);
-        }
-      } else if (card.type === 'stand_up') {
-        // 3. Recovery card required to stand up from fallen state
+      if (card.type === 'recover_move') {
         const r = state.runners[card.mascotId];
         const m = MASCOTS.find(x => x.id === card.mascotId);
         if (r && !r.dq && r.finishedOrder === null) {
           if (r.fallen) {
             r.fallen = false;
-            logs.push(`🧍 ${m.emoji} ${m.name} ใช้การ์ดลุกขึ้นยืนสำเร็จ พร้อมวิ่งต่อ!`);
-          } else {
-            logs.push(`ℹ️ ${m.emoji} ${m.name} ไม่ได้ล้มอยู่ (การ์ดลุกขึ้นถูกเก็บลงกองทิ้ง)`);
-          }
-        }
-      } else if (card.type === 'stand_all_fallen') {
-        MASCOTS.forEach(m => {
-          const r = state.runners[m.id];
-          if (r && !r.dq && r.finishedOrder === null && r.fallen) {
-            r.fallen = false;
             logs.push(`🧍 ${m.emoji} ${m.name} ลุกขึ้นยืนแล้ว!`);
           }
-        });
-      } else if (card.type === 'sabotage_turn') {
+          moveSingleMascot(state, card.mascotId, card.steps, logs);
+        }
+      } else if (card.type === 'move') {
+        moveSingleMascot(state, card.mascotId, card.steps, logs);
+      } else if (card.type === 'star') {
+        const r = state.runners[card.mascotId];
+        const m = MASCOTS.find(x => x.id === card.mascotId);
+        if (r && !r.dq && r.finishedOrder === null) {
+          if (r.fallen) {
+            logs.push(`⚠️ ${m.emoji} ${m.name} กำลังล้มอยู่ จึงใช้การ์ด Star ไม่ได้!`);
+          } else {
+            const nextStar = STAR_SPACES.find(s => s > r.pos);
+            if (nextStar !== undefined) {
+              r.pos = nextStar;
+              logs.push(`⭐ ${m.emoji} ${m.name} พุ่งไปหยุดที่ช่องดาว ${nextStar}⭐!`);
+              checkCollisionAtPos(state, r, logs);
+            } else {
+              moveSingleMascot(state, card.mascotId, 1, logs);
+            }
+          }
+        }
+      } else if (card.type === 'fall_down') {
+        const r = state.runners[card.mascotId];
+        const m = MASCOTS.find(x => x.id === card.mascotId);
+        if (r && !r.dq && r.finishedOrder === null) {
+          r.fallen = true;
+          logs.push(`💥 ${m.emoji} ${m.name} ล้มลง! (ต้องใช้การ์ด Recover จึงจะยืนได้)`);
+        }
+      } else if (card.type === 'turn_around') {
         const r = state.runners[card.mascotId];
         const m = MASCOTS.find(x => x.id === card.mascotId);
         if (r && !r.dq && r.finishedOrder === null) {
           r.facing *= -1;
-          logs.push(`↩️ ${m.emoji} ${m.name} ถูกสั่งให้หันหลังกลับ!`);
+          logs.push(`↩️ ${m.emoji} ${m.name} หันหลังกลับ!`);
         }
-      } else if (card.type === 'leader_fall') {
-        const leader = getLeaderRunner(state);
-        if (leader) {
-          leader.fallen = true;
-          const m = MASCOTS.find(x => x.id === leader.id);
-          logs.push(`💥 ${m.emoji} ${m.name} ผู้นำล้มลง! (ต้องใช้การ์ดลุกขึ้นจึงจะยืนได้)`);
+      } else if (card.type === 'move_swerve') {
+        const r = state.runners[card.mascotId];
+        const m = MASCOTS.find(x => x.id === card.mascotId);
+        if (r && !r.dq && r.finishedOrder === null) {
+          if (r.fallen) {
+            logs.push(`⚠️ ${m.emoji} ${m.name} กำลังล้มอยู่ จึงไม่ขยับและไม่ปัดทิศ!`);
+          } else {
+            moveSingleMascot(state, card.mascotId, card.steps, logs);
+            if (!r.dq && r.finishedOrder === null && !r.fallen) {
+              // Swerve sets facing direction: right => 1 (forward), left => -1 (backward)
+              r.facing = card.swerveDir === 'right' ? 1 : -1;
+              const dirThai = card.swerveDir === 'right' ? 'ปัดขวา (มุ่งหน้าเส้นชัย)' : 'ปัดซ้าย (หันกลับหลัง)';
+              logs.push(`↪️ ${m.emoji} ${m.name} ${dirThai}!`);
+            }
+          }
         }
-      } else if (card.type === 'star_boost') {
-        const active = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
-        const onStar = active.filter(r => STAR_SPACES.includes(r.pos));
-        const targets = onStar.length > 0 ? onStar : (getLeaderRunner(state) ? [getLeaderRunner(state)] : []);
-        targets.forEach(t => {
-          moveSingleMascot(state, t.id, card.steps, logs);
-        });
-      } else if (card.type === 'turn_all_back') {
+      } else if (card.type === 'recover_move_all') {
         MASCOTS.forEach(m => {
           const r = state.runners[m.id];
-          if (r && !r.dq && r.finishedOrder === null && r.facing === -1) {
-            r.facing = 1;
-            logs.push(`🔄 ${m.emoji} ${m.name} กลับมาหันหน้าไปทางเส้นชัย!`);
+          if (r && !r.dq && r.finishedOrder === null) {
+            if (r.fallen) {
+              r.fallen = false;
+              logs.push(`🧍 ${m.emoji} ${m.name} ลุกขึ้นยืนแล้ว!`);
+            }
+            moveSingleMascot(state, m.id, card.steps, logs);
+          }
+        });
+      } else if (card.type === 'move_all') {
+        MASCOTS.forEach(m => {
+          const r = state.runners[m.id];
+          if (r && !r.dq && r.finishedOrder === null) {
+            moveSingleMascot(state, m.id, card.steps, logs);
           }
         });
       }
@@ -924,9 +938,8 @@
       if (!r || r.dq || r.finishedOrder !== null) return;
       const m = MASCOTS.find(x => x.id === mascotId);
 
-      // 3. Fallen runners DO NOT auto-stand up on movement cards; they must use a stand-up card
       if (r.fallen) {
-        logs.push(`⚠️ ${m.emoji} ${m.name} กำลังล้มอยู่! ขยับไม่ได้จนกว่าจะใช้การ์ดลุกขึ้น`);
+        logs.push(`⚠️ ${m.emoji} ${m.name} กำลังล้มอยู่! ต้องใช้การ์ด Recover จึงจะลุกได้`);
         return;
       }
 
@@ -939,28 +952,26 @@
         return;
       }
 
-      // 2. Star space bonus when landing directly on a star square (before finish)
       if (r.pos > 0 && r.pos < state.finishLine && STAR_SPACES.includes(r.pos)) {
         r.pos += 1;
-        logs.push(`⭐ ${m.emoji} ${m.name} หยุดที่ช่องดาว! ได้แรงส่งพุ่งเพิ่ม +1 เป็นช่อง ${r.pos}`);
+        logs.push(`⭐ ${m.emoji} ${m.name} หยุดที่ช่องดาว! พุ่งเพิ่ม +1 เป็นช่อง ${r.pos}`);
       }
 
-      // Collision with another active runner on same square -> causes fall down
+      checkCollisionAtPos(state, r, logs);
+    }
+
+    function checkCollisionAtPos(state, r, logs) {
+      if (r.dq || r.finishedOrder !== null) return;
       if (r.pos > 0 && r.pos < state.finishLine) {
         const collision = Object.values(state.runners).some(
           other => other.id !== r.id && !other.dq && other.finishedOrder === null && other.pos === r.pos
         );
         if (collision) {
           r.fallen = true;
-          logs.push(`💥 ${m.emoji} ${m.name} ชนตัวอื่นที่ช่อง ${r.pos} จนล้มลง! (ต้องใช้การ์ดลุกขึ้น)`);
+          const m = MASCOTS.find(x => x.id === r.id);
+          logs.push(`💥 ${m.emoji} ${m.name} ชนตัวอื่นที่ช่อง ${r.pos} จนล้มลง! (ต้องใช้การ์ด Recover)`);
         }
       }
-    }
-
-    function getLeaderRunner(state) {
-      const active = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
-      if (active.length === 0) return null;
-      return active.reduce((best, curr) => (curr.pos > best.pos ? curr : best), active[0]);
     }
 
     function evaluateFinishers(state, logs) {
@@ -1127,26 +1138,23 @@
       renderScoreboard(state, myId);
     }
 
-    // Track grid with Star spaces + clear character status indicators
     function renderRaceTrack(state) {
       const container = document.getElementById('race-track-container');
 
       container.innerHTML = MASCOTS.map(m => {
         const r = state.runners[m.id];
 
-        // Status pill
         let statusPill = `<span class="status-pill status-normal">✅ ปกติ</span>`;
         if (r.dq) {
           statusPill = `<span class="status-pill status-dq">❌ แพ้ฟาวล์ (DQ)</span>`;
         } else if (r.finishedOrder !== null) {
           statusPill = `<span class="status-pill status-finished">🏅 เข้าเส้นชัยที่ ${r.finishedOrder}</span>`;
         } else if (r.fallen) {
-          statusPill = `<span class="status-pill status-fallen">💥 ล้มอยู่ (รอการ์ดลุก)</span>`;
+          statusPill = `<span class="status-pill status-fallen">💥 ล้มอยู่ (รอการ์ด Recover)</span>`;
         } else if (r.facing === -1) {
           statusPill = `<span class="status-pill status-turned">↩️ หันหลังกลับ</span>`;
         }
 
-        // Build cells 0..10
         let cellsHtml = '';
         for (let pos = 0; pos <= FINISH_LINE; pos++) {
           const isStar = STAR_SPACES.includes(pos) && pos < FINISH_LINE;
@@ -1199,7 +1207,7 @@
     function renderDeckPrepAndHand(state, me) {
       document.getElementById('visible-deck-list').innerHTML = state.visibleDeck.map(c => {
         const m = MASCOTS.find(x => x.id === c.mascotId);
-        const cls = m ? m.badgeBg : 'bg-slate-950 text-slate-200 border-slate-700';
+        const cls = m ? m.badgeBg : 'bg-slate-950 text-emerald-200 border-emerald-500/40';
         return `
           <div class="p-2.5 rounded-xl border ${cls} flex flex-col justify-between">
             <div class="text-xs font-bold leading-snug">${c.title}</div>
@@ -1310,7 +1318,7 @@
 
       if (card) {
         const m = MASCOTS.find(x => x.id === card.mascotId);
-        iconEl.textContent = m ? m.emoji : '⭐';
+        iconEl.textContent = m ? m.emoji : '🌐';
         badgeEl.textContent = `กองเปิดเหลือ ${state.raceDeck.length} | กองทิ้ง ${(state.discardPile || []).length}`;
         titleEl.textContent = card.title;
         descEl.textContent = card.desc;
@@ -1400,7 +1408,7 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-black text-slate-500">#${idx + 1}</span>
                 <span class="text-sm font-bold text-white">${p.name}</span>
-                ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">คุณ</span>' : ''}
+                ${isMe ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300">คุณ</span>' : ''}
               </div>
               <span class="text-base font-black text-amber-300">$${p.money}</span>
             </div>
