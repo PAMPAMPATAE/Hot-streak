@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (เปลี่ยนเลน • ชน/ผ่านล้ม • การ์ดใหญ่ด้านข้าง)</title>
+  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน (ลุกอัตโนมัติหลังวนกองครบ 2 รอบ)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
@@ -94,7 +94,7 @@
         </div>
         <div>
           <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-pink-300 via-emerald-300 to-yellow-300 bg-clip-text text-transparent">
-            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">4 เลนเปลี่ยนเลนได้ • เดินผ่าน/ทับล้ม • การ์ดใหญ่ด้านข้าง</span>
+            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">4 เลนเปลี่ยนเลนได้ • ล้มวนครบ 2 รอบลุกเอง</span>
           </h1>
           <p class="text-xs text-slate-400">สอดการ์ดลับ → ตั๋ว (1→N) → YES/NO (N→1) → แข่งเปิดการ์ดอิสระ</p>
         </div>
@@ -122,7 +122,7 @@
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl">
         <div class="text-center mb-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
-            🃏 การ์ดแข่ง = การ์ดเปิด + การ์ดลับ (สับแล้วเผา 3) • เลน 1–4 สลับเลนได้จริง
+            🃏 การ์ดแข่ง = การ์ดเปิด + การ์ดลับ (สับแล้วเผา 3) • ตัวล้มวนครบ 2 รอบลุกอัตโนมัติ
           </div>
           <h2 class="text-2xl sm:text-3xl font-black text-white">เลือกโหมดการเล่น</h2>
           <p class="text-sm text-slate-400 mt-1">เล่นกับบอท AI (3–5 คน) หรือเล่นออนไลน์กับเพื่อน + บอท AI เสริมความท้าทาย (3–8 คน)</p>
@@ -284,7 +284,7 @@
             🏆 โพเดียมสดเรียลไทม์ (1st / 2nd / 3rd / 4th)
           </h3>
           <span class="text-[11px] text-slate-400">
-            DQ ตัวแรกตกที่ 4 • เหลือตัวสุดท้ายในสนามจบเกมทันที
+            DQ ตัวแรกตกที่ 4 • ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ
           </span>
         </div>
         <div id="live-podium-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -298,11 +298,12 @@
               🏟️ สนามแข่ง 4 เลน (เส้นชัยช่องที่ 10 • จุดเริ่มคงที่ช่อง 0)
             </h3>
             <p class="text-[11px] text-slate-400 mt-0.5">
-              Swerve เลนว่าง = เปลี่ยนเลน • เลนมีคนอยู่ = ตัวนั้นล้มและตัวปัดอยู่เลนเดิม • เดินผ่านหรือหยุดทับช่องเดียวกัน = ตัวหน้า/ตัวเดิมล้มและอยู่ช่องเดียวกันได้
+              Swerve เลนว่าง = เปลี่ยนเลน • เลนมีคนอยู่ = ตัวนั้นล้มและตัวปัดอยู่เลนเดิม • ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-            <span>🔥 เผาทิ้งกองแข่ง: <strong id="hud-burned-count" class="text-orange-400">3</strong> ใบ</span>
+            <span>🔁 วนกอง: <strong id="hud-deck-cycles" class="text-purple-300">0</strong> รอบ</span>
+            <span>🔥 เผาทิ้ง: <strong id="hud-burned-count" class="text-orange-400">3</strong> ใบ</span>
             <span>🃏 กองแข่ง: <strong id="hud-deck-count" class="text-white">0</strong> ใบ</span>
             <span>♻️ กองทิ้ง: <strong id="hud-discard-count" class="text-sky-400">0</strong> ใบ</span>
           </div>
@@ -402,7 +403,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-white">🎬 ขั้นที่ 4: การแข่งขัน (ทุกคนกดเปิดการ์ดได้อิสระ)</h3>
-                <p class="text-xs text-slate-400">ใช้เฉพาะการ์ดเปิด + การ์ดลับ (สับแล้วเผาทิ้ง 3 ใบ) • ดูการ์ดใบใหญ่ได้ทางขวา</p>
+                <p class="text-xs text-slate-400">ใช้เฉพาะการ์ดเปิด + การ์ดลับ (สับแล้วเผาทิ้ง 3 ใบ) • ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ</p>
               </div>
               <div class="flex items-center gap-2">
                 <button id="btn-draw-card" onclick="drawNextRaceCard()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
@@ -504,10 +505,10 @@
         </div>
 
         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <p class="font-bold text-rose-300">กติกาเลน เปลี่ยนเลน การชน/เดินผ่าน & Risk ติดลบ:</p>
+          <p class="font-bold text-rose-300">กติกาเลน ตัวล้มลุกเอง & Risk ติดลบ:</p>
           <ul class="list-disc pl-5 space-y-1 text-slate-400">
+            <li><strong>ตัวล้มวนครบ 2 รอบลุกอัตโนมัติ:</strong> หากมาสคอตล้มอยู่และกองการ์ดวนครบ 2 รอบ ตัวที่ล้มอยู่จะลุกขึ้นยืนอัตโนมัติทันที</li>
             <li><strong>Swerve เปลี่ยนเลน:</strong> เมื่อปัดซ้าย/ขวา ถ้าเลนเป้าหมายว่างจะเปลี่ยนเลน ถ้ามีตัวอื่นอยู่จะทำให้ตัวนั้นล้มและตัวปัดอยู่เลนเดิม</li>
-            <li><strong>เดินผ่านหรือหยุดช่องเดียวกัน:</strong> ตัวที่เดินผ่านหรือหยุดในช่องที่มีตัวอื่นอยู่ จะทำให้ตัวที่อยู่ก่อนล้มลงและอยู่ช่องเดียวกันได้</li>
             <li><strong>ตั๋ว Risk ใบแรก:</strong> ที่ 1 <strong>+$9</strong>, ที่ 2 <strong>+$5</strong>, ที่ 3/4/DQ <strong>-$3</strong></li>
             <li><strong>ตั๋ว Risk ใบที่สอง:</strong> ที่ 1 <strong>+$6</strong>, ที่ 2 <strong>+$3</strong>, ที่ 3/4/DQ <strong>-$2</strong></li>
             <li><strong>การ์ด YES/NO โหมด Risk:</strong> ทายถูก <strong>+$7</strong> (YES) หรือ <strong>+$6</strong> (NO), ทายผิด <strong>-$3</strong></li>
@@ -650,7 +651,7 @@
         cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move', mascotId: m.id, steps: 2, title: `${m.emoji} ${m.name}: +2`, desc: `เดินหน้า 2 ช่องตามทิศที่หันอยู่ (เดินผ่าน/ทับตัวอื่นทำให้ตัวนั้นล้ม)`, isSecret: false });
         cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move', mascotId: m.id, steps: -2, title: `${m.emoji} ${m.name}: -2`, desc: `ถอยหลัง 2 ช่อง (ไม่เปลี่ยนทิศหัน)`, isSecret: false });
         cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'star', mascotId: m.id, steps: 1, title: `${m.emoji} ${m.name}: Star`, desc: `พุ่งไปช่องดาว ⭐ ถัดไป (หรือเดิน +1)`, isSecret: false });
-        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'fall_down', mascotId: m.id, steps: 0, title: `${m.emoji} ${m.name}: Fall Down`, desc: `${m.name} ล้มลง (ต้องใช้ Recover จึงจะลุก)`, isSecret: false });
+        cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'fall_down', mascotId: m.id, steps: 0, title: `${m.emoji} ${m.name}: Fall Down`, desc: `${m.name} ล้มลง (ต้องใช้ Recover หรือรอวนกองครบ 2 รอบจึงจะลุก)`, isSecret: false });
         cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'turn_around', mascotId: m.id, steps: 0, title: `${m.emoji} ${m.name}: Turn Around`, desc: `${m.name} หันหลังกลับทิศ`, isSecret: false });
         cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move_swerve', mascotId: m.id, steps: 1, swerveDir: m.swerveDir, title: `${m.emoji} ${m.name}: 1 Then Swerve (${dirLabel})`, desc: `เดิน 1 ช่อง แล้วปัด${dirLabel} (เลนว่างเปลี่ยนเลน / มีคนอยู่ทำให้ล้มและอยู่เลนเดิม)`, isSecret: false });
         cards.push({ id: `c_${idx++}`, scope: 'mascot', type: 'move_swerve', mascotId: m.id, steps: 2, swerveDir: m.swerveDir, title: `${m.emoji} ${m.name}: 2 Then Swerve (${dirLabel})`, desc: `เดิน 2 ช่อง แล้วปัด${dirLabel} (เลนว่างเปลี่ยนเลน / มีคนอยู่ทำให้ล้มและอยู่เลนเดิม)`, isSecret: false });
@@ -748,6 +749,7 @@
         runners,
         visibleDeck,
         burnedCount: 3,
+        deckCycles: 0,
         raceDeck: [],
         discardPile: [],
         tickets,
@@ -775,9 +777,24 @@
       const burnedCards = combined.splice(0, burnTotal);
 
       state.burnedCount = burnTotal;
+      state.deckCycles = 0;
       state.discardPile = [...burnedCards];
       state.raceDeck = combined;
       logs.push(`🔥 นำการ์ดเปิด (${state.visibleDeck.length}) + การ์ดลับ (${secretCards.length}) มาสับรวมกัน และเผาทิ้ง ${burnTotal} ใบ (เหลือในกองแข่ง ${combined.length} ใบ)`);
+    }
+
+    function standUpAllFallenMascots(state, logs, reasonText) {
+      let stoodUpCount = 0;
+      MASCOTS.forEach(m => {
+        const r = state.runners[m.id];
+        if (r && !r.dq && r.finishedOrder === null && r.fallen) {
+          r.fallen = false;
+          setMascotAnim(m.id, 'hop');
+          stoodUpCount += 1;
+          logs.push(`🧍‍♂️ ${m.emoji} ${m.name} ลุกขึ้นยืนอัตโนมัติ (${reasonText})`);
+        }
+      });
+      return stoodUpCount;
     }
 
     function stepBotTurnsInSnapshot(rawState) {
@@ -1151,7 +1168,7 @@
       await commitState(nextState);
     };
 
-    // ==================== STANDINGS, LANE SWERVE & PASS-THROUGH FALL RULES ====================
+    // ==================== STANDINGS, LANE SWERVE & AUTO STAND-UP ====================
     function computeLiveStandings(state) {
       const dqOrder = state.dqOrder || [];
       const allRunners = Object.values(state.runners);
@@ -1199,14 +1216,21 @@
 
       animActionsByMascot = {};
       let state = JSON.parse(JSON.stringify(localState));
+      if (typeof state.deckCycles !== 'number') state.deckCycles = 0;
       const logs = [...state.raceLogs];
 
       if (state.raceDeck.length === 0) {
         if (state.discardPile.length > 0) {
           state.raceDeck = shuffleArray(state.discardPile);
           state.discardPile = [];
-          logs.push(`♻️ การ์ดแข่งหมดกอง! นำกองทิ้ง ${state.raceDeck.length} ใบมาสับวนใหม่จนรู้ผลครบทุกตัว!`);
+          state.deckCycles += 1;
+          logs.push(`♻️ การ์ดแข่งวนครบ ${state.deckCycles} รอบ! สับกองทิ้งกลับเข้ามาใหม่ ${state.raceDeck.length} ใบ`);
+
+          if (state.deckCycles >= 2) {
+            standUpAllFallenMascots(state, logs, `วนกองครบ ${state.deckCycles} รอบ`);
+          }
         } else {
+          standUpAllFallenMascots(state, logs, 'การ์ดหมดกอง');
           finalizeRaceWithStandings(state, logs);
           state.raceLogs = logs;
           await commitState(state);
@@ -1318,7 +1342,6 @@
         return;
       }
 
-      // Check if another active mascot is in that target lane at the same tile
       const occupant = Object.values(state.runners).find(
         other => other.id !== swerver.id && !other.dq && other.finishedOrder === null && other.laneIndex === targetLane && other.pos === swerver.pos
       );
@@ -1345,7 +1368,7 @@
       } else {
         r.fallen = true;
         setMascotAnim(mascotId, 'fall');
-        logs.push(`💥 ${m.emoji} ${m.name} ล้มลง! (${reason} • ต้องใช้ Recover จึงจะลุก)`);
+        logs.push(`💥 ${m.emoji} ${m.name} ล้มลง! (${reason} • ต้องใช้ Recover หรือรอวนกองครบ 2 รอบจึงจะลุก)`);
       }
     }
 
@@ -1362,14 +1385,13 @@
       const m = MASCOTS.find(x => x.id === mascotId);
 
       if (r.fallen) {
-        logs.push(`⚠️ ${m.emoji} ${m.name} กำลังล้มอยู่! ต้องใช้การ์ด Recover จึงจะลุกได้`);
+        logs.push(`⚠️ ${m.emoji} ${m.name} กำลังล้มอยู่! ต้องใช้การ์ด Recover หรือรอวนกองครบ 2 รอบจึงจะลุกได้`);
         return;
       }
 
       const delta = steps * r.facing;
       const prevPos = r.pos;
 
-      // If walking forward (delta > 0), check each intermediate tile walked through
       if (delta > 0) {
         for (let step = 1; step <= delta; step++) {
           const intermediatePos = prevPos + step;
@@ -1377,7 +1399,6 @@
             r.pos = intermediatePos;
             break;
           }
-          // Walk-through check on intermediate tile (before final stop)
           if (step < delta) {
             const passedOthers = Object.values(state.runners).filter(
               other => other.id !== r.id && !other.dq && other.finishedOrder === null && other.pos === intermediatePos
@@ -1408,7 +1429,6 @@
       checkFinish(state, r, logs);
     }
 
-    // Rear/moving mascot lands on a tile already occupied: front/existing mascot falls down, both can stay on the same tile
     function checkSameTileFallDown(state, mover, logs) {
       if (mover.dq || mover.finishedOrder !== null || mover.pos <= 0 || mover.pos >= state.finishLine) return;
       const moverMascot = MASCOTS.find(x => x.id === mover.id);
@@ -1469,6 +1489,14 @@
     function checkRaceCompletion(state, logs) {
       const activeRemaining = Object.values(state.runners).filter(r => !r.dq && r.finishedOrder === null);
       if (activeRemaining.length <= 1) {
+        finalizeRaceWithStandings(state, logs);
+        return;
+      }
+
+      // Deadlock safety: if all remaining active runners are fallen even after >= 3 cycles, finalize standings
+      const allRemainingFallen = activeRemaining.every(r => r.fallen);
+      if (allRemainingFallen && (state.deckCycles || 0) >= 3) {
+        logs.push(`⏱️ ตัวที่เหลือล้มทั้งหมดหลังวนกองครบ ${state.deckCycles} รอบ — สรุปอันดับตามตำแหน่งปัจจุบัน`);
         finalizeRaceWithStandings(state, logs);
       }
     }
@@ -1732,6 +1760,7 @@
       document.getElementById('hud-double-badge').classList.toggle('hidden', state.raceNumber !== 3);
       document.getElementById('hud-visible-count').textContent = state.visibleDeck.length;
       document.getElementById('hud-my-money').textContent = me ? me.money : 10;
+      document.getElementById('hud-deck-cycles').textContent = state.deckCycles || 0;
       document.getElementById('hud-burned-count').textContent = state.burnedCount;
       document.getElementById('hud-deck-count').textContent = state.phase === 'RACING' ? state.raceDeck.length : state.visibleDeck.length;
       document.getElementById('hud-discard-count').textContent = (state.discardPile || []).length;
@@ -1771,7 +1800,6 @@
       renderScoreboard(state, myId);
     }
 
-    // Render 4 distinct lanes (Lane 1..4) so swerving into another lane is clearly visible
     function renderRaceTrack(state) {
       const container = document.getElementById('race-track-container');
       const allRunnersList = Object.values(state.runners);
