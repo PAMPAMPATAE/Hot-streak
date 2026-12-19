@@ -1,4 +1,4 @@
-import { buildRaceDeckFromRevealedAndSecret } from './rules.js';
+import { buildRaceDeckFromRevealedAndSecret, applyTicketDecay, getSideBetRewards } from './rules.js';
 
 export function stepBotTurnsInSnapshot(rawState) {
   const state = JSON.parse(JSON.stringify(rawState));
@@ -23,13 +23,20 @@ export function stepBotTurnsInSnapshot(rawState) {
     while (state.turnIndex < state.turnOrder.length) {
       const drafter = state.players.find(p => p.id === state.turnOrder[state.turnIndex]);
       if (!drafter?.isBot || drafter.ticket) break;
-      const available = state.tickets.filter(t => !t.claimedBy).sort((a, b) => a.copyNum - b.copyNum);
-      if (!available.length) break;
-      const chosen = available[0];
+      if (!state.tickets.length) break;
+
+      const chosen = [...state.tickets].sort((a, b) => (a.pickCount || 0) - (b.pickCount || 0))[0];
       const mode = Math.random() > 0.65 ? 'risk' : 'safe';
-      chosen.claimedBy = drafter.id;
-      chosen.chosenSide = mode;
-      drafter.ticket = { ticketId: chosen.id, mascotId: chosen.mascotId, mode };
+      const payoutSnapshot = {
+        safePayouts: [...chosen.safePayouts],
+        riskPayouts: [...chosen.riskPayouts]
+      };
+
+      chosen.claimedByIds = [...(chosen.claimedByIds || []), drafter.id];
+      chosen.pickCount = (chosen.pickCount || 0) + 1;
+      applyTicketDecay(chosen);
+
+      drafter.ticket = { ticketId: chosen.id, mascotId: chosen.mascotId, mode, payoutSnapshot };
       state.turnIndex += 1;
       changed = true;
     }
@@ -45,11 +52,16 @@ export function stepBotTurnsInSnapshot(rawState) {
     while (state.turnIndex < state.reverseTurnOrder.length) {
       const drafter = state.players.find(p => p.id === state.reverseTurnOrder[state.turnIndex]);
       if (!drafter?.isBot || drafter.sideBet) break;
-      drafter.sideBet = {
-        sideBetId: state.activeSideBet.id,
-        chosenYN: Math.random() > 0.5 ? 'YES' : 'NO',
-        mode: Math.random() > 0.7 ? 'risk' : 'safe'
-      };
+
+      const sb = state.activeSideBet;
+      const chosenYN = (sb.yesPicks || 0) <= (sb.noPicks || 0) ? 'YES' : 'NO';
+      const mode = Math.random() > 0.7 ? 'risk' : 'safe';
+      const rewardSnapshot = getSideBetRewards(sb, chosenYN, mode);
+
+      if (chosenYN === 'YES') sb.yesPicks = (sb.yesPicks || 0) + 1;
+      else sb.noPicks = (sb.noPicks || 0) + 1;
+
+      drafter.sideBet = { sideBetId: sb.id, chosenYN, mode, rewardSnapshot };
       state.turnIndex += 1;
       changed = true;
     }
