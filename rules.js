@@ -198,8 +198,15 @@ function checkSameTileFallDown(state, mover, logs) {
   if (mover.dq || mover.finishedOrder !== null || mover.pos <= 0 || mover.pos >= FINISH_LINE) return;
   const m = MASCOTS.find(x => x.id === mover.id);
   Object.values(state.runners)
-    .filter(o => o.id !== mover.id && !o.dq && o.finishedOrder === null && o.pos === mover.pos)
-    .forEach(o => applyFallDown(state, o.id, logs, `ถูก ${m.name} อยู่ช่อง ${mover.pos} เดียวกัน`));
+    .filter(
+      o =>
+        o.id !== mover.id &&
+        !o.dq &&
+        o.finishedOrder === null &&
+        o.laneIndex === mover.laneIndex &&
+        o.pos === mover.pos
+    )
+    .forEach(o => applyFallDown(state, o.id, logs, `ถูก ${m.name} ชนในเลน ${mover.laneIndex + 1} ช่อง ${mover.pos}`));
 }
 
 function checkFinish(state, r, logs) {
@@ -225,8 +232,15 @@ function moveSingleMascot(state, mascotId, steps, logs) {
       if (p >= FINISH_LINE) { r.pos = p; break; }
       if (step < delta) {
         Object.values(state.runners)
-          .filter(o => o.id !== r.id && !o.dq && o.finishedOrder === null && o.pos === p)
-          .forEach(o => applyFallDown(state, o.id, logs, `ถูก ${m.name} เดินผ่านช่อง ${p}`));
+          .filter(
+            o =>
+              o.id !== r.id &&
+              !o.dq &&
+              o.finishedOrder === null &&
+              o.laneIndex === r.laneIndex &&
+              o.pos === p
+          )
+          .forEach(o => applyFallDown(state, o.id, logs, `ถูก ${m.name} วิ่งผ่านในเลน ${r.laneIndex + 1} ช่อง ${p}`));
       }
       r.pos = p;
     }
@@ -363,8 +377,9 @@ export function applyDrawCardStep(rawState, actorName) {
   let twoSameSpace = false;
   active.forEach(r => {
     if (r.pos > 0 && r.pos < FINISH_LINE) {
-      posCounts[r.pos] = (posCounts[r.pos] || 0) + 1;
-      if (posCounts[r.pos] >= 2) twoSameSpace = true;
+      const key = `${r.laneIndex}:${r.pos}`;
+      posCounts[key] = (posCounts[key] || 0) + 1;
+      if (posCounts[key] >= 2) twoSameSpace = true;
     }
   });
   const condMap = {
