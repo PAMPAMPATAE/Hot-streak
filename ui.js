@@ -57,6 +57,17 @@ function hideResultPopup() {
   document.getElementById('modal-round-result')?.classList.add('hidden');
 }
 
+function scrollToLeaderboard() {
+  hideResultPopup();
+  const board = document.getElementById('players-scoreboard');
+  if (!board) return;
+  board.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  board.classList.add('ring-2', 'ring-amber-400', 'rounded-2xl', 'p-2');
+  setTimeout(() => {
+    board.classList.remove('ring-2', 'ring-amber-400', 'rounded-2xl', 'p-2');
+  }, 1800);
+}
+
 function setRacingControlsDisabled(disabled) {
   const drawBtn = document.getElementById('btn-draw-card');
   const autoBtn = document.getElementById('btn-auto-race');
@@ -71,7 +82,7 @@ function updatePhaseHud(state) {
     PICK_SIDEBET: '3. ทาย YES/NO',
     RACING: '4. กำลังแข่งขัน',
     RACE_RESULTS: 'สรุปผลรอบ (กำลังไปรอบถัดไป)',
-    GAME_OVER: 'จบทัวร์นาเมนต์ (3 รอบ)'
+    GAME_OVER: 'จบทัวร์นาเมนต์ (ดูตารางอันดับรวม)'
   };
   const hudPhase = document.getElementById('hud-phase');
   if (hudPhase) hudPhase.textContent = phaseLabels[state.phase] || state.phase;
@@ -203,8 +214,8 @@ function showResultPopup(state) {
   if (isGameOver) {
     clearAutoAdvance();
     badge.textContent = 'จบทัวร์นาเมนต์';
-    nextBtn.textContent = '🔄 เริ่มทัวร์นาเมนต์ใหม่ (3 รอบ)';
-    nextBtn.classList.toggle('hidden', !isRoomHost(state));
+    nextBtn.textContent = '📊 ดูตารางอันดับรวม (Leaderboard)';
+    nextBtn.classList.remove('hidden');
   } else {
     nextBtn.textContent = `➡️ ไปต่อรอบที่ ${state.raceNumber + 1} ทันที`;
     nextBtn.classList.toggle('hidden', !isRoomHost(state));
@@ -550,7 +561,7 @@ function renderGame(state, highlights = []) {
     document.getElementById('result-title').textContent = isGameOver ? '🏆 จบการแข่งขันทั้ง 3 รอบ!' : `สรุปรอบที่ ${state.raceNumber} / 3`;
     if (isGameOver) {
       const champion = [...state.players].sort((a, b) => b.money - a.money)[0];
-      document.getElementById('result-subtitle').textContent = `ผู้ชนะเลิศคือ ${champion.name} ด้วยเหรียญรวม $${champion.money}!`;
+      document.getElementById('result-subtitle').textContent = `ผู้ชนะเลิศคือ ${champion.name} ด้วยเหรียญรวม $${champion.money}! ตรวจสอบตารางอันดับรวมด้านล่าง`;
     } else {
       document.getElementById('result-subtitle').textContent = 'กำลังแสดงป๊อปอัปสรุปผลและไปรอบถัดไปอัตโนมัติ';
     }
@@ -564,9 +575,15 @@ function renderGame(state, highlights = []) {
       </div>`;
     }).join('');
     document.getElementById('payout-breakdown').innerHTML = (state.lastPayouts || []).map(p => `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between"><span><b>${p.playerName}</b> • ${p.details.join(' | ')}</span><span class="font-black text-amber-300">รวม $${p.newTotal}</span></div>`).join('');
-    document.getElementById('btn-next-race').textContent = isGameOver
-      ? '🔄 เริ่มทัวร์นาเมนต์ใหม่ (3 รอบ)'
-      : `➡️ ไปต่อรอบที่ ${state.raceNumber + 1} ${state.raceNumber + 1 === 3 ? '(รอบสุดท้าย คูณ 2X!)' : ''}`;
+
+    const nextRaceBtn = document.getElementById('btn-next-race');
+    if (isGameOver) {
+      nextRaceBtn.textContent = '🔄 เริ่มทัวร์นาเมนต์ใหม่ (3 รอบ)';
+      nextRaceBtn.classList.toggle('hidden', !isRoomHost(state));
+    } else {
+      nextRaceBtn.textContent = `➡️ ไปต่อรอบที่ ${state.raceNumber + 1} ${state.raceNumber + 1 === 3 ? '(รอบสุดท้าย คูณ 2X!)' : ''}`;
+      nextRaceBtn.classList.toggle('hidden', !isRoomHost(state));
+    }
   }
 
   document.getElementById('players-scoreboard').innerHTML = [...state.players].sort((a, b) => b.money - a.money).map((p, i) => `
@@ -693,7 +710,13 @@ document.getElementById('btn-auto-race').addEventListener('click', () => {
 });
 
 document.getElementById('btn-next-race').addEventListener('click', advanceToNextRound);
-document.getElementById('btn-popup-next-race').addEventListener('click', advanceToNextRound);
+document.getElementById('btn-popup-next-race').addEventListener('click', () => {
+  if (localState?.phase === 'GAME_OVER') {
+    scrollToLeaderboard();
+  } else {
+    advanceToNextRound();
+  }
+});
 
 document.getElementById('btn-tmode-safe').addEventListener('click', () => { selectedTicketMode = 'safe'; syncModeButtons(); if (localState) renderGame(localState); });
 document.getElementById('btn-tmode-risk').addEventListener('click', () => { selectedTicketMode = 'risk'; syncModeButtons(); if (localState) renderGame(localState); });
