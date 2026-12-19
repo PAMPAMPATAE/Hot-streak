@@ -386,5 +386,35 @@
   </div>
 
   <script type="module" src="ui.js"></script>
+  <!-- ROUND RESULT POPUP MODAL -->
+  <div id="modal-round-result" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div id="popup-result-emoji" class="text-3xl">🏁</div>
+          <div>
+            <h3 id="popup-result-title" class="text-xl font-black text-white">สรุปรอบที่ 1 / 3</h3>
+            <p id="popup-result-subtitle" class="text-xs text-amber-300"></p>
+          </div>
+        </div>
+        <span id="popup-countdown-badge" class="text-xs font-black px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+          ไปต่อใน 5s
+        </span>
+      </div>
+
+      <div id="popup-podium-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-h-52 overflow-y-auto">
+        <div class="text-xs font-bold text-slate-300 mb-2">💰 สรุปเหรียญรางวัลรอบนี้</div>
+        <div id="popup-payout-breakdown" class="space-y-2 text-xs"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button id="btn-popup-next-race" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+          ➡️ ไปต่อรอบถัดไปทันที
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
