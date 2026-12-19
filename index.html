@@ -3,390 +3,308 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hot Streak - เกมแข่งมาสคอตสุดป่วน</title>
+  <title>Hot Streak Online (4-Lane Mascot Racing)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
-
-  <!-- Top Header -->
-  <header class="border-b border-slate-800/90 bg-slate-950/85 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<body class="text-slate-100 antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+    <!-- TOP BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/85 border border-slate-800 rounded-2xl px-5 py-3.5 shadow-xl">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-emerald-500 to-sky-500 flex items-center justify-center text-2xl shadow-lg">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg">
           🏁
         </div>
         <div>
-          <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-pink-300 via-emerald-300 to-yellow-300 bg-clip-text text-transparent">
-            HOT STREAK <span class="text-xs font-semibold text-slate-400 ml-1">4 เลนเปลี่ยนเลนได้ • ล้มวนครบ 2 รอบลุกเอง</span>
-          </h1>
-          <p class="text-xs text-slate-400">สอดการ์ดลับ → ตั๋ว (1→N) → YES/NO (N→1) → แข่งเปิดการ์ดอิสระ</p>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Hot Streak Online</h1>
+          <p class="text-xs text-slate-400">4-Lane Mascot Racing • 3 Rounds • 10-Tile Track</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="firebase-status" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          ⏳ กำลังเชื่อมต่อ Firebase...
+          กำลังเชื่อมต่อ Firebase...
         </span>
-        <button id="btn-open-rules" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          📖 กติกา & ตาราง Risk ติดลบ
+        <button id="btn-open-rules" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition cursor-pointer">
+          📖 กติกา
         </button>
-        <button id="btn-leave-room" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800 transition">
-          🚪 ออกจากห้อง
+        <button id="btn-leave-room" class="hidden px-3.5 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-xs font-bold text-rose-200 transition cursor-pointer">
+          ออกจากห้อง
         </button>
       </div>
-    </div>
-  </header>
-
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 py-6">
+    </header>
 
     <!-- LOBBY VIEW -->
-    <section id="view-lobby" class="max-w-3xl mx-auto space-y-6">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
-            🃏 การ์ดแข่ง = การ์ดเปิด + การ์ดลับ (สับแล้วเผา 3) • ตัวล้มวนครบ 2 รอบลุกอัตโนมัติ
+    <section id="view-lobby" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- LOCAL BOT MODE -->
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-white">🤖 เล่นคนเดียวกับบอท AI</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/50">Instant</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white">เลือกโหมดการเล่น</h2>
-          <p class="text-sm text-slate-400 mt-1">เล่นกับบอท AI (3–5 คน) หรือเล่นออนไลน์กับเพื่อน + บอท AI เสริมความท้าทาย (3–8 คน)</p>
-        </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            ทดสอบระบบทัวร์นาเมนต์ 3 รอบ การเลือกการ์ดลับ ตั๋วมาสคอตแบบลดรางวัลตามคนซ้ำ และ Side Bet YES/NO ได้ทันที
+          </p>
 
-        <div class="max-w-md mx-auto mb-6">
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อผู้เล่นของคุณ</label>
-          <input id="input-player-name" type="text" maxlength="16" placeholder="ใส่ชื่อเล่นของคุณ..."
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400 transition" />
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-slate-950/80 border border-slate-800 hover:border-amber-500/50 rounded-xl p-5 flex flex-col justify-between transition">
+          <div class="space-y-3">
             <div>
-              <div class="text-2xl mb-2">🤖</div>
-              <h3 class="text-lg font-bold text-white">เล่นคนเดียว vs บอท AI</h3>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                เริ่มเล่นได้ทันที บอทจะเลือกการ์ดลับ ตั๋ว และ YES/NO ตามลำดับ ก่อนเข้าสู่ช่วงเปิดการ์ดแข่งขัน
-              </p>
-              <div class="mt-4">
-                <label class="block text-xs text-slate-400 mb-1">จำนวนบอท AI คู่แข่ง</label>
-                <select id="select-bot-count" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
-                  <option value="2" selected>2 บอท (รวม 3 ผู้เล่น • เปิด 11 ใบ)</option>
-                  <option value="3">3 บอท (รวม 4 ผู้เล่น • เปิด 10 ใบ)</option>
-                  <option value="4">4 บอท (รวม 5 ผู้เล่น • เปิด 9 ใบ)</option>
-                </select>
-              </div>
+              <label for="input-player-name" class="block text-xs font-bold text-slate-300 mb-1">ชื่อผู้เล่น</label>
+              <input id="input-player-name" type="text" maxlength="20" placeholder="เช่น ปลื้ม / Host"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
             </div>
-            <button id="btn-start-local" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-sm shadow-lg transition">
-              ⚡ เริ่มแข่งกับบอททันที
+
+            <div>
+              <label for="select-bot-count" class="block text-xs font-bold text-slate-300 mb-1">จำนวนบอท AI</label>
+              <select id="select-bot-count" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="2">2 บอท (รวม 3 คน)</option>
+                <option value="3" selected>3 บอท (รวม 4 คน)</option>
+                <option value="4">4 บอท (รวม 5 คน)</option>
+                <option value="5">5 บอท (รวม 6 คน)</option>
+                <option value="6">6 บอท (รวม 7 คน)</option>
+                <option value="7">7 บอท (รวม 8 คน)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-start-local" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+            🚀 เริ่มแข่งกับบอททันที
+          </button>
+        </div>
+
+        <!-- ONLINE MULTIPLAYER -->
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-white">🌐 ห้องเล่นกับเพื่อน (Firebase)</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-sky-950 text-sky-300 border border-sky-700/50">3–8 คน</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            สร้างโค้ดห้องส่งให้เพื่อนใน Discord หรือเติมบอท AI ให้ครบ 3–8 คนเพื่อเริ่มทัวร์นาเมนต์
+          </p>
+
+          <button id="btn-create-room" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-sm shadow-lg transition cursor-pointer">
+            ➕ สร้างห้องใหม่
+          </button>
+
+          <div class="flex gap-2 pt-1">
+            <input id="input-room-code" type="text" maxlength="6" placeholder="ใส่โค้ดห้อง เช่น A1B2C"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white uppercase tracking-wider focus:outline-none focus:border-sky-400" />
+            <button id="btn-join-room" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white transition cursor-pointer">
+              เข้าห้อง
             </button>
-          </div>
-
-          <div class="bg-slate-950/80 border border-slate-800 hover:border-sky-500/50 rounded-xl p-5 flex flex-col justify-between transition">
-            <div>
-              <div class="text-2xl mb-2">🌐</div>
-              <h3 class="text-lg font-bold text-white">เล่นออนไลน์กับเพื่อน (+ บอท AI)</h3>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                สร้างห้องแล้วชวนเพื่อน หรือให้หัวหน้าห้องกดเพิ่มบอท AI เพื่อเติมที่นั่งและเพิ่มความท้าทาย
-              </p>
-              <div class="mt-4 space-y-2.5">
-                <button id="btn-create-room" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
-                  ➕ สร้างห้องใหม่
-                </button>
-                <div class="flex gap-2">
-                  <input id="input-room-code" type="text" maxlength="6" placeholder="รหัสห้อง (เช่น ABCDE)"
-                    class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white uppercase tracking-wider focus:outline-none focus:border-sky-400" />
-                  <button id="btn-join-room" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition">
-                    เข้าร่วม
-                  </button>
-                </div>
-              </div>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-4">ใช้ระบบยืนยันตัวตนอัตโนมัติผ่าน Firebase</p>
           </div>
         </div>
       </div>
 
-      <!-- 4 Mascots Preview -->
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5">
-        <h3 class="text-sm font-bold text-slate-300 mb-3">🐾 มาสคอตทั้ง 4 ตัว (เริ่มช่อง 0 • แยกเลน 1–4)</h3>
-        <div id="lobby-mascots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <!-- MASCOT PREVIEW -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-black text-amber-300">🐾 มาสคอตทั้ง 4 ตัวในสนาม</h3>
+        <div id="lobby-mascots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
     </section>
 
     <!-- WAITING ROOM VIEW -->
-    <section id="view-waiting" class="hidden max-w-xl mx-auto">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-5 shadow-2xl">
-        <div class="inline-block px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
-          ห้องรอผู้เล่นออนไลน์
-        </div>
+    <section id="view-waiting" class="hidden max-w-2xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div>
-          <p class="text-xs text-slate-400">ส่งรหัสห้องนี้ให้เพื่อนเพื่อเข้าร่วม</p>
-          <div class="mt-2 flex items-center justify-center gap-2">
-            <span id="waiting-room-code" class="text-3xl font-black tracking-widest px-5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-400 select-all">
-              -----
-            </span>
-            <button id="btn-copy-code" class="px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+          <div class="text-xs text-slate-400">โค้ดห้อง</div>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="waiting-room-code" class="text-2xl font-black tracking-widest text-amber-300">-----</span>
+            <button id="btn-copy-code" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
               📋 คัดลอก
             </button>
           </div>
         </div>
+        <span id="waiting-player-count" class="text-sm font-bold px-3 py-1 rounded-full bg-slate-800 text-emerald-300">0/8 คน</span>
+      </div>
 
-        <div class="text-left bg-slate-950/70 border border-slate-800 rounded-xl p-4">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-            <span class="text-xs font-bold text-slate-300">รายชื่อผู้เล่น & บอท AI ในห้อง</span>
-            <div class="flex items-center gap-2">
-              <span id="waiting-player-count" class="text-xs text-slate-400">0/8 คน</span>
-              <button id="btn-add-online-bot" class="hidden text-xs px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold transition cursor-pointer">
-                🤖 + เพิ่มบอท AI
-              </button>
-            </div>
-          </div>
-          <ul id="waiting-players-list" class="space-y-2"></ul>
-        </div>
+      <ul id="waiting-players-list" class="space-y-2"></ul>
 
-        <div id="host-controls" class="hidden pt-2">
-          <button id="btn-start-online" class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-base shadow-lg transition cursor-pointer">
-            🏁 เริ่มการแข่งขัน (3 รอบชิงแชมป์)
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button id="btn-add-online-bot" class="hidden px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold transition cursor-pointer">
+          🤖 เพิ่มบอท AI
+        </button>
+        <div id="host-controls" class="hidden ml-auto">
+          <button id="btn-start-online" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 text-sm font-black shadow-lg transition cursor-pointer">
+            🏁 เริ่มทัวร์นาเมนต์
           </button>
         </div>
-        <p id="non-host-msg" class="hidden text-xs text-slate-400">⏳ กำลังรอหัวหน้าห้องกดเริ่มเกม...</p>
+        <p id="non-host-msg" class="text-xs text-slate-400">รอหัวหน้าห้องกดเริ่มเกม...</p>
       </div>
     </section>
 
-    <!-- GAMEPLAY VIEW -->
+    <!-- GAME VIEW -->
     <section id="view-game" class="hidden space-y-5">
-
-      <!-- Sequence Progress Bar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
-          <div id="step-pill-1" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">1. ทุกคนเลือกการ์ดลับ</div>
-          <div id="step-pill-2" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">2. เลือกตั๋วมาสคอต (1→N)</div>
-          <div id="step-pill-3" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">3. เลือก YES/NO (N→1)</div>
-          <div id="step-pill-4" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">4. แข่งขัน (เปิดการ์ดอิสระ)</div>
-        </div>
-      </div>
-
-      <!-- Top Status Bar -->
+      <!-- HUD CARDS -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-          <div class="text-[11px] text-slate-400">รอบการแข่งขัน</div>
-          <div class="text-lg font-black text-white flex items-center gap-2">
-            <span>รอบที่ <span id="hud-race" class="text-amber-400">1</span> / 3</span>
-            <span id="hud-double-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">คูณ 2X!</span>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">รอบการแข่งขัน</div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-2xl font-black text-white">รอบที่ <span id="hud-race">1</span> / 3</span>
+            <span id="hud-double-badge" class="hidden text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50">2X</span>
           </div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-          <div class="text-[11px] text-slate-400">สถานะลำดับปัจจุบัน</div>
-          <div id="hud-phase" class="text-sm sm:text-base font-bold text-sky-400 truncate">กำลังเตรียมสนาม...</div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">สถานะลำดับปัจจุบัน</div>
+          <div id="hud-phase" class="text-base font-black text-amber-300 mt-1.5">กำลังเตรียมสนาม...</div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-          <div class="text-[11px] text-slate-400">การ์ดเปิดหน้า (ตามผู้เล่น)</div>
-          <div class="text-sm sm:text-base font-black text-emerald-300">
-            <span id="hud-visible-count">11</span> ใบ <span class="text-xs font-normal text-slate-400">• ดาว 3,6,8</span>
-          </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">การ์ดเปิดหน้า (ตามผู้เล่น)</div>
+          <div class="text-2xl font-black text-sky-300 mt-1"><span id="hud-visible-count">0</span> ใบ <span class="text-xs font-normal text-slate-400">• ดาว 3,6,8</span></div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-          <div class="text-[11px] text-slate-400">เหรียญของคุณ</div>
-          <div class="text-lg font-black text-amber-300">$<span id="hud-my-money">10</span></div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">เหรียญของคุณ</div>
+          <div class="text-2xl font-black text-emerald-300 mt-1">$<span id="hud-my-money">10</span></div>
         </div>
       </div>
 
-      <!-- Real-Time Live Podium -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-sm font-black text-amber-300">🏆 โพเดียมสดเรียลไทม์ (1st / 2nd / 3rd / 4th)</h3>
+      <!-- STEP PILLS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+        <div id="step-pill-1" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">1. ใส่การ์ดลับ</div>
+        <div id="step-pill-2" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">2. เลือกตั๋วมาสคอต</div>
+        <div id="step-pill-3" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">3. ทาย YES/NO</div>
+        <div id="step-pill-4" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">4. เปิดการ์ดแข่ง</div>
+      </div>
+
+      <!-- LIVE PODIUM -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-black text-amber-300">🏆 โพเดียมสดเรียลไทม์ (1st / 2nd / 3rd / 4th)</h2>
           <span class="text-[11px] text-slate-400">DQ ตัวแรกตกที่ 4 • ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ</span>
         </div>
-        <div id="live-podium-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        <div id="live-podium-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
 
-      <!-- Race Track Board -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <!-- TRACK + SPOTLIGHT -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-9 bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3 overflow-x-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-black text-white">🏟️ สนามแข่ง 4 เลน (เส้นชัยช่องที่ 10 • จุดเริ่มต้นที่ช่อง 0)</h2>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+              <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">♻️ วนกอง: <b id="hud-deck-cycles">0</b> รอบ</span>
+              <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">🔥 เผาทิ้ง: <b id="hud-burned-count">3</b> ใบ</span>
+              <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">🃏 กองแข่ง: <b id="hud-deck-count">0</b> ใบ</span>
+              <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">🗑️ กองทิ้ง: <b id="hud-discard-count">0</b> ใบ</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Swerve เลนว่าง = เปลี่ยนเลน • เลนมีคนอยู่ = ตัวนั้นล้มและตัวปัดอยู่เลนเดิม • ชนกันได้เฉพาะในเลนเดียวกันเท่านั้น
+          </p>
+          <div id="race-track-container" class="space-y-2.5"></div>
+        </div>
+
+        <div class="xl:col-span-3 bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-amber-300">🃏 การ์ดที่เปิดอยู่</h3>
+            <span id="spotlight-deck-pill" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200">กองแข่ง: 0 ใบ</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <div id="spotlight-emoji" class="text-5xl">🃏</div>
+            <div id="spotlight-title" class="text-base font-black text-white">พร้อมออกสตาร์ท!</div>
+            <div id="spotlight-desc" class="text-xs text-slate-400">กด "เปิดการ์ดใบถัดไป" เพื่อดูการ์ดใบใหญ่ที่นี่</div>
+            <span id="spotlight-secret-badge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-700/60"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 1: INSERT SECRET CARD -->
+      <div id="panel-insert-hand" class="hidden bg-slate-900/90 border border-purple-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-purple-300">🤫 ขั้นที่ 1: เลือกการ์ดลับ 1 ใบใส่กองแข่ง</h3>
+          <span class="text-xs text-slate-400">การ์ดเปิดหน้า: <b id="prep-visible-count">0</b> ใบ</span>
+        </div>
+        <div id="visible-deck-list" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2"></div>
+        <div>
+          <div class="text-xs font-bold text-slate-300 mb-2">การ์ดบนมือของคุณ (เลือก 1 ใบ)</div>
+          <div id="my-hand-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: PICK TICKET -->
+      <div id="panel-pick-ticket" class="hidden bg-slate-900/90 border border-amber-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-200">🏟️ สนามแข่ง 4 เลน (เส้นชัยช่องที่ 10 • จุดเริ่มคงที่ช่อง 0)</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">
-              Swerve เลนว่าง = เปลี่ยนเลน • เลนมีคนอยู่ = ตัวนั้นล้มและตัวปัดอยู่เลนเดิม • ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ
-            </p>
+            <h3 class="text-base font-black text-amber-300">🎟️ ขั้นที่ 2: เลือกตั๋วมาสคอต</h3>
+            <p id="ticket-turn-banner" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-            <span>🔁 วนกอง: <strong id="hud-deck-cycles" class="text-purple-300">0</strong> รอบ</span>
-            <span>🔥 เผาทิ้ง: <strong id="hud-burned-count" class="text-orange-400">3</strong> ใบ</span>
-            <span>🃏 กองแข่ง: <strong id="hud-deck-count" class="text-white">0</strong> ใบ</span>
-            <span>♻️ กองทิ้ง: <strong id="hud-discard-count" class="text-sky-400">0</strong> ใบ</span>
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="btn-tmode-safe" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">🛡️ SAFE</button>
+            <button id="btn-tmode-risk" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">🔥 RISK</button>
           </div>
         </div>
-        <div id="race-track-container" class="space-y-2.5 overflow-x-auto pb-2"></div>
+        <div id="ticket-mode-desc" class="text-xs text-emerald-300"></div>
+        <div id="betting-tickets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
-      <!-- Main Workspace -->
-      <div class="grid lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-8 space-y-5">
+      <!-- PHASE 3: SIDE BET -->
+      <div id="panel-pick-sidebet" class="hidden bg-slate-900/90 border border-sky-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-black text-sky-300">🎲 ขั้นที่ 3: ทาย Side Bet (YES / NO)</h3>
+            <p id="sidebet-turn-banner" class="text-xs text-slate-300 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="btn-sbmode-safe" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">🛡️ SAFE</button>
+            <button id="btn-sbmode-risk" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">🔥 RISK</button>
+          </div>
+        </div>
+        <div id="sb-risk-desc" class="text-xs text-emerald-300"></div>
+        <div id="active-side-bet-box"></div>
+      </div>
 
-          <div id="panel-insert-hand" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <!-- PHASE 4: RACING -->
+      <div id="panel-racing" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-black text-white">🎬 ขั้นที่ 4: การแข่งขัน</h3>
+            <p class="text-xs text-slate-400">เปิดการ์ดทีละใบพร้อมแอนิเมชันเดินทีละช่อง</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-draw-card" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+              🃏 เปิดการ์ดใบถัดไป
+            </button>
+            <button id="btn-auto-race" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm transition cursor-pointer">
+              ⏩ เล่นอัตโนมัติ
+            </button>
+          </div>
+        </div>
+        <div id="race-log-feed" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-h-56 overflow-y-auto space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- ROUND / TOURNAMENT RESULTS PANEL -->
+      <div id="panel-results" class="hidden bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="result-emoji" class="text-3xl">🏁</span>
             <div>
-              <h3 class="text-base font-bold text-white">🃏 การ์ดที่สุ่มเปิดให้ดู (<span id="prep-visible-count">11</span> ใบ จากสำรับ 53 ใบ)</h3>
-              <p class="text-xs text-slate-400">ขั้นที่ 1: ทุกคนเลือกการ์ดลับบนมือ 1 ใบ</p>
-            </div>
-            <div id="visible-deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
-            <div class="pt-4 border-t border-slate-800 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="text-sm font-bold text-amber-300">🤫 เลือกการ์ดลับบนมือ 1 ใบ (สุ่มแจกคนละ 3 ใบ)</h4>
-                <span id="insertion-waiting-badge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">รอผู้เล่น...</span>
-              </div>
-              <div id="my-hand-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+              <h3 id="result-title" class="text-lg font-black text-white">สรุปรอบ</h3>
+              <p id="result-subtitle" class="text-xs text-emerald-300"></p>
             </div>
           </div>
-
-          <div id="panel-pick-ticket" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-base font-bold text-white">🎟️ ขั้นที่ 2: เลือกตั๋วมาสคอตคนละ 1 ใบ (ลำดับ 1 → N)</h3>
-                <p class="text-xs text-slate-400">เลือกโหมด Safe หรือ Risk (Risk ได้เหรียญสูง แต่ถ้าที่ 3/4/DQ จะติดลบ!)</p>
-              </div>
-              <div id="ticket-turn-banner" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">ตาของ: ...</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-              <div class="text-xs text-slate-300">
-                <span class="font-bold text-white">โหมดตั๋วที่เลือก:</span>
-                <span id="ticket-mode-desc" class="text-emerald-300 ml-1">Safe (จ่ายน้อยกว่า แต่ไม่ติดลบ)</span>
-              </div>
-              <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-700">
-                <button id="btn-tmode-safe" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">🛡️ SAFE</button>
-                <button id="btn-tmode-risk" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">🔥 RISK (ติดลบ!)</button>
-              </div>
-            </div>
-            <div id="betting-tickets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
-
-          <div id="panel-pick-sidebet" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-base font-bold text-white">🎯 ขั้นที่ 3: ทายการ์ดเดิมพันประจำรอบคนละ 1 ใบ (ลำดับย้อนกลับ N → 1)</h3>
-                <p class="text-xs text-slate-400">เลือกฝั่ง <strong>YES</strong> หรือ <strong>NO</strong> และระดับ <strong>Safe</strong> หรือ <strong>Risk</strong></p>
-              </div>
-              <div id="sidebet-turn-banner" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black">ตาของ: ...</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-              <div class="text-xs text-slate-300">
-                <span class="font-bold text-white">ระดับเดิมพัน YES/NO:</span>
-                <span id="sb-risk-desc" class="text-emerald-300 ml-1">Safe: ถูกได้ +$4 (NO +$3) / ผิดได้ $0</span>
-              </div>
-              <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-700">
-                <button id="btn-sbmode-safe" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition">🛡️ SAFE</button>
-                <button id="btn-sbmode-risk" class="px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition">🔥 RISK (ทายผิด -$3!)</button>
-              </div>
-            </div>
-            <div id="active-side-bet-box"></div>
-          </div>
-
-          <div id="panel-racing" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-base font-bold text-white">🎬 ขั้นที่ 4: การแข่งขัน (ทุกคนกดเปิดการ์ดได้อิสระ)</h3>
-                <p class="text-xs text-slate-400">ใช้เฉพาะการ์ดเปิด + การ์ดลับ (สับแล้วเผาทิ้ง 3 ใบ) • ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="btn-draw-card" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
-                  🃏 เปิดการ์ดใบถัดไป
-                </button>
-                <button id="btn-auto-race" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition cursor-pointer">
-                  ⏩ เล่นอัตโนมัติ
-                </button>
-              </div>
-            </div>
-            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
-              <div class="text-[11px] font-bold text-slate-400 mb-2">📢 รายงานเหตุการณ์ในสนาม</div>
-              <div id="race-log-feed" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
-            </div>
-          </div>
-
-          <div id="panel-results" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
-            <div class="text-center">
-              <div id="result-emoji" class="text-4xl mb-2">🏆</div>
-              <h3 id="result-title" class="text-2xl font-black text-white">สรุปผลการแข่งขัน</h3>
-              <p id="result-subtitle" class="text-xs text-slate-400 mt-1"></p>
-            </div>
-            <div id="podium-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-              <h4 class="text-xs font-bold text-slate-300 mb-2.5">💰 สรุปเหรียญรางวัล</h4>
-              <div id="payout-breakdown" class="space-y-2 text-xs"></div>
-            </div>
-            <div class="text-center pt-2">
-              <button id="btn-next-race" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
-                ➡️ ไปต่อรอบถัดไป
-              </button>
-            </div>
-          </div>
-
+          <button id="btn-next-race" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+            ➡️ ไปต่อรอบถัดไป
+          </button>
         </div>
 
-        <div class="lg:col-span-4 space-y-5">
-          <div id="big-card-spotlight" class="bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 border-2 border-amber-500/50 rounded-2xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-black tracking-wide uppercase text-amber-300">🃏 การ์ดที่เปิดอยู่</span>
-              <span id="spotlight-deck-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-950 text-slate-300 border border-slate-700 font-bold">กองแข่ง: 0 ใบ</span>
-            </div>
-            <div id="spotlight-card-face" class="bg-slate-950 border border-slate-800 rounded-2xl p-5 text-center space-y-3 min-h-[220px] flex flex-col items-center justify-center">
-              <div id="spotlight-emoji" class="text-5xl font-black">🏁</div>
-              <div id="spotlight-secret-badge" class="hidden text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">🤫 การ์ดลับ!</div>
-              <div id="spotlight-title" class="text-xl font-black text-white leading-snug">พร้อมออกสตาร์ท!</div>
-              <p id="spotlight-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
-                เมื่อเริ่มแข่งและกด "เปิดการ์ดใบถัดไป" การ์ดใบใหญ่จะแสดงที่นี่ชัดเจน
-              </p>
-            </div>
-          </div>
+        <div id="podium-list" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="payout-breakdown" class="space-y-2 text-xs"></div>
+      </div>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <h3 class="text-sm font-bold text-white flex items-center justify-between">
-              <span>👥 สถานะผู้เล่น (1 ตั๋ว + 1 YES/NO)</span>
-              <span class="text-[11px] font-normal text-slate-400">เริ่มคนละ $10</span>
-            </h3>
-            <div id="players-scoreboard" class="space-y-3"></div>
-          </div>
-        </div>
+      <!-- LEADERBOARD / SCOREBOARD -->
+      <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 space-y-3 transition">
+        <h3 class="text-sm font-black text-amber-300">📊 ตารางอันดับรวมผู้เล่น (Leaderboard)</h3>
+        <div id="players-scoreboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
     </section>
-
-  </main>
-
-  <!-- RULES MODAL -->
-  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-lg font-black text-amber-400">📖 กติกาการแข่งขัน & ตาราง Risk ติดลบ</h3>
-        <button id="btn-close-rules" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <p class="font-bold text-amber-300">ลำดับการเล่น:</p>
-          <ol class="list-decimal pl-5 space-y-1">
-            <li>สุ่มการ์ดเปิด & แจกมือ (คนละ 3 ใบ) → เลือกการ์ดลับ 1 ใบ</li>
-            <li>เลือกตั๋วมาสคอต (1 → N)</li>
-            <li>เลือกการ์ดเดิมพัน YES/NO (N → 1)</li>
-            <li>รวมการ์ดเปิด + การ์ดลับ สับแล้วเผา 3 ใบ → เปิดแข่งอิสระ</li>
-          </ol>
-        </div>
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
-          <p class="font-bold text-rose-300">กติกาเลน & Risk:</p>
-          <ul class="list-disc pl-5 space-y-1 text-slate-400">
-            <li>ตัวล้มวนกองครบ 2 รอบลุกอัตโนมัติ</li>
-            <li>Swerve เลนว่างเปลี่ยนเลน / เลนมีคนอยู่ทำให้ตัวนั้นล้มและอยู่เลนเดิม</li>
-            <li>รอบที่ 3 (Final Race) คูณ 2 เท่า (2X)</li>
-          </ul>
-        </div>
-      </div>
-      <div class="pt-2 text-right">
-        <button id="btn-accept-rules" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">เข้าใจแล้ว!</button>
-      </div>
-    </div>
   </div>
 
-  <script type="module" src="ui.js"></script>
- <!-- ROUND RESULT POPUP MODAL -->
+  <!-- ROUND RESULT POPUP MODAL -->
   <div id="modal-round-result" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -416,5 +334,28 @@
       </div>
     </div>
   </div>
+
+  <!-- RULES MODAL -->
+  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-black text-amber-300">📖 กติกา Hot Streak Online</h3>
+        <button id="btn-close-rules" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+        <li>• แข่งทั้งหมด <b>3 รอบ</b> (รอบที่ 3 คูณรางวัล <b>2X</b>)</li>
+        <li>• แต่ละรอบ: เลือกการ์ดลับ → เลือกตั๋วมาสคอต (SAFE/RISK) → ทาย Side Bet YES/NO → เปิดการ์ดแข่ง</li>
+        <li>• รางวัลตั๋วและ YES/NO จะค่อยๆ ลดลงเมื่อมีผู้เล่นเลือกซ้ำฝั่งเดิม</li>
+        <li>• การชนกันและทำให้ล้มเกิดขึ้นเฉพาะใน <b>เลนเดียวกันและช่องเดียวกัน</b> เท่านั้น</li>
+      </ul>
+      <div class="flex justify-end pt-2">
+        <button id="btn-accept-rules" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
+          เข้าใจแล้ว
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./ui.js"></script>
 </body>
 </html>
