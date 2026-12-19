@@ -19,7 +19,9 @@ let selectedTicketMode = 'safe';
 let selectedSideBetRiskMode = 'safe';
 let autoRaceTimer = null;
 let hostBotBusy = false;
+let isAnimatingStep = false;
 
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const getPlayerName = () => document.getElementById('input-player-name').value.trim() || 'ผู้เล่น_' + Math.floor(100 + Math.random() * 900);
 const getMyId = () => (gameMode === 'local' ? 'human_1' : currentUser?.uid);
 
@@ -33,6 +35,41 @@ function stopAutoRace() {
   autoRaceTimer = null;
   const btn = document.getElementById('btn-auto-race');
   if (btn) btn.textContent = '⏩ เล่นอัตโนมัติ';
+}
+
+function setRacingControlsDisabled(disabled) {
+  const drawBtn = document.getElementById('btn-draw-card');
+  const autoBtn = document.getElementById('btn-auto-race');
+  if (drawBtn) drawBtn.disabled = disabled;
+  if (autoBtn) autoBtn.disabled = disabled;
+}
+
+function updatePhaseHud(state) {
+  const phaseLabels = {
+    INSERT_HAND: '1. เลือกการ์ดลับ',
+    PICK_TICKET: '2. เลือกตั๋วมาสคอต',
+    PICK_SIDEBET: '3. ทาย YES/NO',
+    RACING: '4. กำลังแข่งขัน',
+    RACE_RESULTS: 'สรุปผลรอบ (รอไปรอบถัดไป)',
+    GAME_OVER: 'จบทัวร์นาเมนต์ (3 รอบ)'
+  };
+  const hudPhase = document.getElementById('hud-phase');
+  if (hudPhase) hudPhase.textContent = phaseLabels[state.phase] || state.phase;
+
+  const activeStep =
+    state.phase === 'INSERT_HAND' ? 1 :
+    state.phase === 'PICK_TICKET' ? 2 :
+    state.phase === 'PICK_SIDEBET' ? 3 : 4;
+
+  [1, 2, 3, 4].forEach(n => {
+    const pill = document.getElementById(`step-pill-${n}`);
+    if (!pill) return;
+    pill.className = n === activeStep
+      ? 'px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200'
+      : n < activeStep
+        ? 'px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-700/60 text-emerald-300'
+        : 'px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400';
+  });
 }
 
 function syncModeButtons() {
@@ -79,6 +116,60 @@ async function commitState(nextState) {
   else if (gameMode === 'online' && roomCode) await updateRoomState(roomCode, localState);
 }
 
+async function playSteppedCardAnimation(oldState, newState) {
+  if (!oldState?.runners || !newState?.runners) {
+    renderGame(newState);
+    return;
+  }
+
+  const frames = [];
+  const working = JSON.parse(JSON.stringify(oldState.runners));
+  const target = newState.runners;
+
+  const movingIds = Object.keys(target).filter(id => {
+    const a = working[id];
+    const b = target[id];
+    return a && b && !b.dq && a.pos !== b.pos;
+  });
+
+  if (movingIds.length > 0) {
+    let anyLeft = true;
+    let safety = 0;
+    while (anyLeft && safety < 15) {
+      anyLeft = false;
+      safety += 1;
+      const highlights = [];
+
+      movingIds.forEach(id => {
+        const a = working[id];
+        const b = target[id];
+        if (a.pos < b.pos) {
+          a.pos = Math.min(b.pos, a.pos + 1);
+          anyLeft = true;
+          highlights.push({ mascotId: id, laneIndex: b.laneIndex, pos: a.pos });
+        } else if (a.pos > b.pos) {
+          a.pos = Math.max(b.pos, a.pos - 1);
+          anyLeft = true;
+          highlights.push({ mascotId: id, laneIndex: b.laneIndex, pos: a.pos });
+        }
+        a.laneIndex = b.laneIndex;
+        a.facing = b.facing;
+      });
+
+      if (anyLeft) {
+        frames.push({ runners: JSON.parse(JSON.stringify(working)), highlights });
+      }
+    }
+  }
+
+  for (const frame of frames) {
+    renderGame({ ...newState, phase: 'RACING', runners: frame.runners }, frame.highlights);
+    await sleep(240);
+  }
+
+  renderGame(newState);
+}
+
 function renderLobbyMascots() {
   document.getElementById('lobby-mascots').innerHTML = MASCOTS.map(m => `
     <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
@@ -91,7 +182,7 @@ function renderLobbyMascots() {
   `).join('');
 }
 
-function renderRaceTrack(state) {
+function renderRaceTrack(state, highlights = []) {
   const runners = Object.values(state.runners);
   let html = '';
   for (let laneIdx = 0; laneIdx < LANE_COUNT; laneIdx++) {
@@ -100,15 +191,17 @@ function renderRaceTrack(state) {
     for (let pos = 0; pos <= FINISH_LINE; pos++) {
       const isStar = STAR_SPACES.includes(pos) && pos < FINISH_LINE;
       const isFinish = pos === FINISH_LINE;
+      const isHighlighted = highlights.some(h => h.laneIndex === laneIdx && h.pos === pos);
       const here = inLane.filter(r => r.pos === pos);
       const tokens = here.map(r => {
         const m = MASCOTS.find(x => x.id === r.id);
-        return `<div class="mascot-body-token bg-gradient-to-br ${m.color} ${r.facing === -1 ? 'facing-back' : ''} ${r.fallen ? 'is-fallen' : ''}">
+        const hopClass = highlights.some(h => h.mascotId === r.id && h.pos === pos) ? 'anim-step-hop' : '';
+        return `<div class="mascot-body-token bg-gradient-to-br ${m.color} ${r.facing === -1 ? 'facing-back' : ''} ${r.fallen ? 'is-fallen' : ''} ${hopClass}">
           <span class="mascot-body-figure">${m.bodyIcon}</span>
           <span class="mascot-dir-tag">${r.fallen ? '💥 ล้ม' : r.facing === 1 ? '▶ ขวา' : '◀ ซ้าย'}</span>
         </div>`;
       }).join('');
-      cells += `<div class="track-cell ${isStar ? 'star-cell' : ''} ${isFinish ? 'finish-cell' : ''} min-w-[66px] flex-1 flex-wrap gap-1">
+      cells += `<div class="track-cell ${isStar ? 'star-cell' : ''} ${isFinish ? 'finish-cell' : ''} ${isHighlighted ? 'step-highlight' : ''} min-w-[66px] flex-1 flex-wrap gap-1">
         <span class="absolute top-0.5 left-1.5 text-[10px] font-bold ${isStar ? 'text-yellow-300' : 'text-slate-500'}">${isFinish ? '🏁' : isStar ? `${pos}⭐` : pos}</span>
         ${tokens}
       </div>`;
@@ -156,10 +249,14 @@ function renderWaitingRoom(state) {
   `).join('');
 }
 
-function renderGame(state) {
+function renderGame(state, highlights = []) {
   const myId = getMyId();
   const me = state.players.find(p => p.id === myId) || state.players[0];
 
+  updatePhaseHud(state);
+  if (state.phase === 'RACE_RESULTS' || state.phase === 'GAME_OVER') {
+    stopAutoRace();
+  }
   syncModeButtons();
 
   document.getElementById('hud-race').textContent = state.raceNumber;
@@ -171,7 +268,7 @@ function renderGame(state) {
   document.getElementById('hud-deck-count').textContent = state.phase === 'RACING' ? state.raceDeck.length : state.visibleDeck.length;
   document.getElementById('hud-discard-count').textContent = (state.discardPile || []).length;
 
-  renderRaceTrack(state);
+  renderRaceTrack(state, highlights);
   renderSpotlight(state);
 
   const orderedIds = computeLiveStandings(state);
@@ -361,6 +458,26 @@ function renderGame(state) {
   `).join('');
 }
 
+async function triggerDrawCard(actorName) {
+  if (!localState || localState.phase !== 'RACING' || isAnimatingStep) return;
+  isAnimatingStep = true;
+  setRacingControlsDisabled(true);
+  try {
+    const prev = localState;
+    const nextRaw = applyDrawCardStep(prev, actorName);
+    const prepared = gameMode === 'local' ? stepBotTurnsInSnapshot(nextRaw).state : nextRaw;
+    localState = prepared;
+
+    if (gameMode === 'online' && roomCode) {
+      await updateRoomState(roomCode, localState);
+    }
+    await playSteppedCardAnimation(prev, localState);
+  } finally {
+    isAnimatingStep = false;
+    setRacingControlsDisabled(false);
+  }
+}
+
 // Wire UI events
 renderLobbyMascots();
 syncModeButtons();
@@ -440,9 +557,9 @@ document.getElementById('btn-start-online').addEventListener('click', async () =
 });
 
 document.getElementById('btn-draw-card').addEventListener('click', async () => {
-  if (!localState || localState.phase !== 'RACING') return;
-  const actor = localState.players.find(p => p.id === getMyId())?.name || 'ผู้เล่น';
-  await commitState(applyDrawCardStep(localState, actor));
+  stopAutoRace();
+  const actor = localState?.players.find(p => p.id === getMyId())?.name || 'ผู้เล่น';
+  await triggerDrawCard(actor);
 });
 
 document.getElementById('btn-auto-race').addEventListener('click', () => {
@@ -450,15 +567,22 @@ document.getElementById('btn-auto-race').addEventListener('click', () => {
   document.getElementById('btn-auto-race').textContent = '⏸️ หยุดอัตโนมัติ';
   autoRaceTimer = setInterval(async () => {
     if (!localState || localState.phase !== 'RACING') return stopAutoRace();
-    await commitState(applyDrawCardStep(localState, 'AUTO'));
-  }, 850);
+    await triggerDrawCard('AUTO');
+  }, 1150);
 });
 
 document.getElementById('btn-next-race').addEventListener('click', async () => {
-  if (!localState) return;
-  const nextRace = localState.raceNumber >= 3 ? 1 : localState.raceNumber + 1;
-  const players = localState.raceNumber >= 3 ? localState.players.map(p => ({ ...p, money: 10 })) : localState.players;
-  await commitState(setupNewRace({ ...localState, players }, nextRace));
+  if (!localState || isAnimatingStep) return;
+  stopAutoRace();
+  const isReset = localState.raceNumber >= 3;
+  const nextRace = isReset ? 1 : localState.raceNumber + 1;
+  const players = isReset
+    ? localState.players.map(p => ({ ...p, money: 10 }))
+    : localState.players;
+
+  const nextState = setupNewRace({ ...localState, players }, nextRace);
+  await commitState(nextState);
+  document.getElementById('step-pill-1')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
 
 document.getElementById('btn-tmode-safe').addEventListener('click', () => { selectedTicketMode = 'safe'; syncModeButtons(); if (localState) renderGame(localState); });
