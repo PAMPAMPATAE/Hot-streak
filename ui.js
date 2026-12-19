@@ -18,12 +18,19 @@ let localState = null;
 let selectedTicketMode = 'safe';
 let selectedSideBetRiskMode = 'safe';
 let autoRaceTimer = null;
+let autoAdvanceTimer = null;
+let autoAdvanceCountdownTimer = null;
+let autoAdvanceKey = null;
 let hostBotBusy = false;
 let isAnimatingStep = false;
+let advancingRound = false;
+
+const ROUND_POPUP_SECONDS = 5;
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const getPlayerName = () => document.getElementById('input-player-name').value.trim() || 'ผู้เล่น_' + Math.floor(100 + Math.random() * 900);
 const getMyId = () => (gameMode === 'local' ? 'human_1' : currentUser?.uid);
+const isRoomHost = (state = localState) => gameMode === 'local' || Boolean(currentUser && state?.hostId === currentUser.uid);
 
 function showView(name) {
   ['lobby', 'waiting', 'game'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name));
@@ -35,6 +42,19 @@ function stopAutoRace() {
   autoRaceTimer = null;
   const btn = document.getElementById('btn-auto-race');
   if (btn) btn.textContent = '⏩ เล่นอัตโนมัติ';
+}
+
+function clearAutoAdvance() {
+  if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+  if (autoAdvanceCountdownTimer) clearInterval(autoAdvanceCountdownTimer);
+  autoAdvanceTimer = null;
+  autoAdvanceCountdownTimer = null;
+  autoAdvanceKey = null;
+}
+
+function hideResultPopup() {
+  clearAutoAdvance();
+  document.getElementById('modal-round-result')?.classList.add('hidden');
 }
 
 function setRacingControlsDisabled(disabled) {
@@ -50,7 +70,7 @@ function updatePhaseHud(state) {
     PICK_TICKET: '2. เลือกตั๋วมาสคอต',
     PICK_SIDEBET: '3. ทาย YES/NO',
     RACING: '4. กำลังแข่งขัน',
-    RACE_RESULTS: 'สรุปผลรอบ (รอไปรอบถัดไป)',
+    RACE_RESULTS: 'สรุปผลรอบ (กำลังไปรอบถัดไป)',
     GAME_OVER: 'จบทัวร์นาเมนต์ (3 รอบ)'
   };
   const hudPhase = document.getElementById('hud-phase');
@@ -114,6 +134,96 @@ async function commitState(nextState) {
   localState = prepared;
   if (gameMode === 'local') renderGame(localState);
   else if (gameMode === 'online' && roomCode) await updateRoomState(roomCode, localState);
+}
+
+async function advanceToNextRound() {
+  if (!localState || advancingRound || isAnimatingStep) return;
+  if (localState.phase !== 'RACE_RESULTS' && localState.phase !== 'GAME_OVER') return;
+  if (!isRoomHost(localState)) return;
+
+  advancingRound = true;
+  stopAutoRace();
+  hideResultPopup();
+
+  try {
+    const isReset = localState.raceNumber >= 3;
+    const nextRace = isReset ? 1 : localState.raceNumber + 1;
+    const players = isReset
+      ? localState.players.map(p => ({ ...p, money: 10 }))
+      : localState.players;
+
+    const nextState = setupNewRace({ ...localState, players }, nextRace);
+    await commitState(nextState);
+    document.getElementById('step-pill-1')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } finally {
+    advancingRound = false;
+  }
+}
+
+function showResultPopup(state) {
+  const modal = document.getElementById('modal-round-result');
+  if (!modal) return;
+
+  const isGameOver = state.phase === 'GAME_OVER';
+  const champion = [...state.players].sort((a, b) => b.money - a.money)[0];
+
+  document.getElementById('popup-result-emoji').textContent = isGameOver ? '👑' : '🏁';
+  document.getElementById('popup-result-title').textContent = isGameOver
+    ? '🏆 จบการแข่งขันทั้ง 3 รอบ!'
+    : `สรุปรอบที่ ${state.raceNumber} / 3`;
+  document.getElementById('popup-result-subtitle').textContent = isGameOver
+    ? `แชมป์คือ ${champion.name} ($${champion.money})`
+    : `ผล YES/NO: ${state.activeSideBet?.flippedToYes ? 'YES' : 'NO'}`;
+
+  document.getElementById('popup-podium-list').innerHTML = (state.podium || []).map((mid, idx) => {
+    const m = MASCOTS.find(x => x.id === mid);
+    const r = state.runners[mid];
+    return `<div class="p-2.5 rounded-xl border border-slate-800 bg-slate-950 text-center">
+      <div class="text-lg font-black">${m.bodyIcon}</div>
+      <div class="text-xs font-bold ${m.labelColor}">${m.name}</div>
+      <div class="text-[11px] font-black text-amber-300">${r?.dq ? '❌ DQ' : `ที่ ${idx + 1}`}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('popup-payout-breakdown').innerHTML = (state.lastPayouts || []).map(p => `
+    <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex justify-between gap-2">
+      <span><b>${p.playerName}</b> • ${p.details.join(' | ')}</span>
+      <span class="font-black text-amber-300 shrink-0">รวม $${p.newTotal}</span>
+    </div>
+  `).join('');
+
+  const nextBtn = document.getElementById('btn-popup-next-race');
+  const badge = document.getElementById('popup-countdown-badge');
+
+  if (isGameOver) {
+    clearAutoAdvance();
+    badge.textContent = 'จบทัวร์นาเมนต์';
+    nextBtn.textContent = '🔄 เริ่มทัวร์นาเมนต์ใหม่ (3 รอบ)';
+    nextBtn.classList.toggle('hidden', !isRoomHost(state));
+  } else {
+    nextBtn.textContent = `➡️ ไปต่อรอบที่ ${state.raceNumber + 1} ทันที`;
+    nextBtn.classList.toggle('hidden', !isRoomHost(state));
+
+    const key = `${state.raceNumber}_${state.phase}`;
+    if (autoAdvanceKey !== key) {
+      clearAutoAdvance();
+      autoAdvanceKey = key;
+      let remaining = ROUND_POPUP_SECONDS;
+      badge.textContent = isRoomHost(state) ? `ไปต่อใน ${remaining}s` : 'รอหัวหน้าห้อง...';
+
+      if (isRoomHost(state)) {
+        autoAdvanceCountdownTimer = setInterval(() => {
+          remaining = Math.max(0, remaining - 1);
+          badge.textContent = `ไปต่อใน ${remaining}s`;
+        }, 1000);
+        autoAdvanceTimer = setTimeout(() => {
+          advanceToNextRound();
+        }, ROUND_POPUP_SECONDS * 1000);
+      }
+    }
+  }
+
+  modal.classList.remove('hidden');
 }
 
 async function playSteppedCardAnimation(oldState, newState) {
@@ -254,10 +364,14 @@ function renderGame(state, highlights = []) {
   const me = state.players.find(p => p.id === myId) || state.players[0];
 
   updatePhaseHud(state);
+  syncModeButtons();
+
   if (state.phase === 'RACE_RESULTS' || state.phase === 'GAME_OVER') {
     stopAutoRace();
+    showResultPopup(state);
+  } else {
+    hideResultPopup();
   }
-  syncModeButtons();
 
   document.getElementById('hud-race').textContent = state.raceNumber;
   document.getElementById('hud-double-badge').classList.toggle('hidden', state.raceNumber !== 3);
@@ -433,7 +547,7 @@ function renderGame(state, highlights = []) {
       const champion = [...state.players].sort((a, b) => b.money - a.money)[0];
       document.getElementById('result-subtitle').textContent = `ผู้ชนะเลิศคือ ${champion.name} ด้วยเหรียญรวม $${champion.money}!`;
     } else {
-      document.getElementById('result-subtitle').textContent = 'กดปุ่มด้านล่างเพื่อไปต่อรอบถัดไป';
+      document.getElementById('result-subtitle').textContent = 'กำลังแสดงป๊อปอัปสรุปผลและไปรอบถัดไปอัตโนมัติ';
     }
     document.getElementById('podium-list').innerHTML = (state.podium || []).map((mid, idx) => {
       const m = MASCOTS.find(x => x.id === mid);
@@ -500,6 +614,7 @@ initAuth(
 
 document.getElementById('btn-start-local').addEventListener('click', () => {
   stopAutoRace();
+  hideResultPopup();
   gameMode = 'local';
   const botCount = parseInt(document.getElementById('select-bot-count').value, 10);
   const players = [{ id: 'human_1', name: getPlayerName(), isBot: false, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null }];
@@ -512,12 +627,13 @@ document.getElementById('btn-start-local').addEventListener('click', () => {
 document.getElementById('btn-create-room').addEventListener('click', async () => {
   if (!currentUser) return alert('รอเชื่อมต่อ Firebase สักครู่ครับ');
   stopAutoRace();
+  hideResultPopup();
   gameMode = 'online';
   roomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
   await createRoomDoc(roomCode, currentUser.uid, getPlayerName());
   unsubscribeRoom = subscribeRoom(roomCode, async state => {
     localState = state;
-    if (state.phase === 'WAITING') { showView('waiting'); renderWaitingRoom(state); }
+    if (state.phase === 'WAITING') { hideResultPopup(); showView('waiting'); renderWaitingRoom(state); }
     else {
       showView('game'); renderGame(state);
       if (state.hostId === currentUser.uid && !hostBotBusy) {
@@ -538,7 +654,7 @@ document.getElementById('btn-join-room').addEventListener('click', async () => {
   roomCode = code;
   unsubscribeRoom = subscribeRoom(roomCode, state => {
     localState = state;
-    if (state.phase === 'WAITING') { showView('waiting'); renderWaitingRoom(state); }
+    if (state.phase === 'WAITING') { hideResultPopup(); showView('waiting'); renderWaitingRoom(state); }
     else { showView('game'); renderGame(state); }
   });
 });
@@ -571,26 +687,15 @@ document.getElementById('btn-auto-race').addEventListener('click', () => {
   }, 1150);
 });
 
-document.getElementById('btn-next-race').addEventListener('click', async () => {
-  if (!localState || isAnimatingStep) return;
-  stopAutoRace();
-  const isReset = localState.raceNumber >= 3;
-  const nextRace = isReset ? 1 : localState.raceNumber + 1;
-  const players = isReset
-    ? localState.players.map(p => ({ ...p, money: 10 }))
-    : localState.players;
-
-  const nextState = setupNewRace({ ...localState, players }, nextRace);
-  await commitState(nextState);
-  document.getElementById('step-pill-1')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-});
+document.getElementById('btn-next-race').addEventListener('click', advanceToNextRound);
+document.getElementById('btn-popup-next-race').addEventListener('click', advanceToNextRound);
 
 document.getElementById('btn-tmode-safe').addEventListener('click', () => { selectedTicketMode = 'safe'; syncModeButtons(); if (localState) renderGame(localState); });
 document.getElementById('btn-tmode-risk').addEventListener('click', () => { selectedTicketMode = 'risk'; syncModeButtons(); if (localState) renderGame(localState); });
 document.getElementById('btn-sbmode-safe').addEventListener('click', () => { selectedSideBetRiskMode = 'safe'; syncModeButtons(); if (localState) renderGame(localState); });
 document.getElementById('btn-sbmode-risk').addEventListener('click', () => { selectedSideBetRiskMode = 'risk'; syncModeButtons(); if (localState) renderGame(localState); });
 document.getElementById('btn-copy-code').addEventListener('click', () => navigator.clipboard.writeText(roomCode));
-document.getElementById('btn-leave-room').addEventListener('click', () => { stopAutoRace(); unsubscribeRoom?.(); localState = null; showView('lobby'); });
+document.getElementById('btn-leave-room').addEventListener('click', () => { stopAutoRace(); hideResultPopup(); unsubscribeRoom?.(); localState = null; showView('lobby'); });
 document.getElementById('btn-open-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.remove('hidden'));
 document.getElementById('btn-close-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.add('hidden'));
 document.getElementById('btn-accept-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.add('hidden'));
