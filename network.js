@@ -16,8 +16,27 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 export function initAuth(onReady, onError) {
-  signInAnonymously(auth).catch(onError);
-  onAuthStateChanged(auth, user => { if (user) onReady(user); });
+  let settled = false;
+
+  onAuthStateChanged(
+    auth,
+    (user) => {
+      if (user) {
+        settled = true;
+        onReady(user);
+      }
+    },
+    (err) => {
+      settled = true;
+      onError?.(err);
+    }
+  );
+
+  signInAnonymously(auth).catch((err) => {
+    if (!settled) {
+      onError?.(err);
+    }
+  });
 }
 
 export async function createRoomDoc(code, hostId, playerName) {
