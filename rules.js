@@ -1,5 +1,7 @@
 import { MASCOTS, SIDE_BET_DEFINITIONS, LANE_COUNT, STAR_SPACES, FINISH_LINE } from './config.js';
 
+export const RULES_VERSION = 'same-lane-v3';
+
 export function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -194,19 +196,23 @@ function applyFallDown(state, mascotId, logs, reason) {
   }
 }
 
+function findSameLaneOccupants(state, moverId, laneIndex, pos) {
+  return Object.values(state.runners).filter(
+    o =>
+      o.id !== moverId &&
+      !o.dq &&
+      o.finishedOrder === null &&
+      Number(o.laneIndex) === Number(laneIndex) &&
+      Number(o.pos) === Number(pos)
+  );
+}
+
 function checkSameTileFallDown(state, mover, logs) {
   if (mover.dq || mover.finishedOrder !== null || mover.pos <= 0 || mover.pos >= FINISH_LINE) return;
   const m = MASCOTS.find(x => x.id === mover.id);
-  Object.values(state.runners)
-    .filter(
-      o =>
-        o.id !== mover.id &&
-        !o.dq &&
-        o.finishedOrder === null &&
-        o.laneIndex === mover.laneIndex &&
-        o.pos === mover.pos
-    )
-    .forEach(o => applyFallDown(state, o.id, logs, `ถูก ${m.name} ชนในเลน ${mover.laneIndex + 1} ช่อง ${mover.pos}`));
+  findSameLaneOccupants(state, mover.id, mover.laneIndex, mover.pos).forEach(o =>
+    applyFallDown(state, o.id, logs, `ถูก ${m.name} ชนในเลน ${mover.laneIndex + 1} ช่อง ${mover.pos}`)
+  );
 }
 
 function checkFinish(state, r, logs) {
@@ -229,18 +235,14 @@ function moveSingleMascot(state, mascotId, steps, logs) {
   if (delta > 0) {
     for (let step = 1; step <= delta; step++) {
       const p = prevPos + step;
-      if (p >= FINISH_LINE) { r.pos = p; break; }
+      if (p >= FINISH_LINE) {
+        r.pos = p;
+        break;
+      }
       if (step < delta) {
-        Object.values(state.runners)
-          .filter(
-            o =>
-              o.id !== r.id &&
-              !o.dq &&
-              o.finishedOrder === null &&
-              o.laneIndex === r.laneIndex &&
-              o.pos === p
-          )
-          .forEach(o => applyFallDown(state, o.id, logs, `ถูก ${m.name} วิ่งผ่านในเลน ${r.laneIndex + 1} ช่อง ${p}`));
+        findSameLaneOccupants(state, r.id, r.laneIndex, p).forEach(o =>
+          applyFallDown(state, o.id, logs, `ถูก ${m.name} วิ่งผ่านในเลน ${r.laneIndex + 1} ช่อง ${p}`)
+        );
       }
       r.pos = p;
     }
@@ -299,9 +301,7 @@ function applySwerveLaneRule(state, swerver, swerveDir, logs) {
   swerver.facing = swerveDir === 'right' ? 1 : -1;
   if (targetLane < 0 || targetLane >= LANE_COUNT) return;
 
-  const occupant = Object.values(state.runners).find(
-    o => o.id !== swerver.id && !o.dq && o.finishedOrder === null && o.laneIndex === targetLane && o.pos === swerver.pos
-  );
+  const occupant = findSameLaneOccupants(state, swerver.id, targetLane, swerver.pos)[0];
 
   if (occupant) {
     const om = MASCOTS.find(x => x.id === occupant.id);
@@ -341,15 +341,23 @@ export function applyDrawCardStep(rawState, actorName) {
 
   if (card.type === 'recover_move') {
     const r = state.runners[card.mascotId];
-    if (r && !r.dq && r.finishedOrder === null) { r.fallen = false; moveSingleMascot(state, card.mascotId, card.steps, logs); }
+    if (r && !r.dq && r.finishedOrder === null) {
+      r.fallen = false;
+      moveSingleMascot(state, card.mascotId, card.steps, logs);
+    }
   } else if (card.type === 'move') {
     moveSingleMascot(state, card.mascotId, card.steps, logs);
   } else if (card.type === 'star') {
     const r = state.runners[card.mascotId];
     if (r && !r.dq && r.finishedOrder === null && !r.fallen) {
       const nextStar = STAR_SPACES.find(s => s > r.pos);
-      if (nextStar !== undefined) { r.pos = nextStar; checkSameTileFallDown(state, r, logs); checkFinish(state, r, logs); }
-      else moveSingleMascot(state, card.mascotId, 1, logs);
+      if (nextStar !== undefined) {
+        r.pos = nextStar;
+        checkSameTileFallDown(state, r, logs);
+        checkFinish(state, r, logs);
+      } else {
+        moveSingleMascot(state, card.mascotId, 1, logs);
+      }
     }
   } else if (card.type === 'fall_down') {
     applyFallDown(state, card.mascotId, logs, 'การ์ดสั่งล้ม');
