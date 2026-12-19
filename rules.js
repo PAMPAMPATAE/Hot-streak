@@ -111,6 +111,7 @@ export function setupNewRace(state, raceNum) {
     ...state,
     raceNumber: raceNum,
     phase: 'INSERT_HAND',
+    endReason: null,
     finishLine: FINISH_LINE,
     runners,
     visibleDeck,
@@ -314,6 +315,7 @@ export function applyDrawCardStep(rawState, actorName) {
       if (state.deckCycles >= 2) standUpAllFallen(state, logs, `วนกองครบ ${state.deckCycles} รอบ`);
     } else {
       standUpAllFallen(state, logs, 'การ์ดหมดกอง');
+      state.endReason = 'DECK_EXHAUSTED';
       return finalizeRace(state, logs);
     }
   }
@@ -382,10 +384,17 @@ export function applyDrawCardStep(rawState, actorName) {
   state.raceLogs = logs;
 
   if (active.length === 0) {
+    state.endReason = 'ALL_DQ';
     logs.push('🛑 มาสคอตออกนอกสนามพร้อมกันหมด! จบรอบทันที');
     return finalizeRace(state, logs);
   }
-  if (active.length <= 1 || (active.every(r => r.fallen) && state.deckCycles >= 3)) {
+  if (active.length === 1) {
+    state.endReason = 'LAST_STANDING';
+    logs.push('🛑 เหลือมาสคอตในสนามเพียง 1 ตัว! จบรอบทันที');
+    return finalizeRace(state, logs);
+  }
+  if (active.every(r => r.fallen) && state.deckCycles >= 3) {
+    state.endReason = 'ALL_FALLEN';
     return finalizeRace(state, logs);
   }
   return state;
