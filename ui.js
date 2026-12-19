@@ -1,196 +1,62 @@
 import { MASCOTS, BOT_NAMES, LANE_COUNT, STAR_SPACES, FINISH_LINE } from './config.js';
-import { setupNewRace, computeLiveStandings, applyDrawCardStep, buildRaceDeckFromRevealedAndSecret } from './rules.js';
+import {
+  setupNewRace,
+  computeLiveStandings,
+  applyDrawCardStep,
+  buildRaceDeckFromRevealedAndSecret,
+  applyTicketDecay,
+  getSideBetRewards
+} from './rules.js';
 import { stepBotTurnsInSnapshot } from './bots.js';
 import { initAuth, createRoomDoc, joinRoomDoc, updateRoomState, subscribeRoom } from './network.js';
 
-let currentUser = null;
-let gameMode = null;
-let roomCode = null;
-let unsubscribeRoom = null;
-let localState = null;
-let selectedTicketMode = 'safe';
-let selectedSideBetRiskMode = 'safe';
-let autoRaceTimer = null;
-let hostBotBusy = false;
-
-const getPlayerName = () => document.getElementById('input-player-name').value.trim() || 'ผู้เล่น_' + Math.floor(100 + Math.random() * 900);
-const getMyId = () => (gameMode === 'local' ? 'human_1' : currentUser?.uid);
-
-function showView(name) {
-  ['lobby', 'waiting', 'game'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name));
-  document.getElementById('btn-leave-room').classList.toggle('hidden', name === 'lobby');
-}
-
-function stopAutoRace() {
-  if (autoRaceTimer) clearInterval(autoRaceTimer);
-  autoRaceTimer = null;
-  const btn = document.getElementById('btn-auto-race');
-  if (btn) btn.textContent = '⏩ เล่นอัตโนมัติ';
-}
-
-async function commitState(nextState) {
-  let prepared = nextState;
-  if (gameMode === 'local') prepared = stepBotTurnsInSnapshot(prepared).state;
-  localState = prepared;
-  if (gameMode === 'local') renderGame(localState);
-  else if (gameMode === 'online' && roomCode) await updateRoomState(roomCode, localState);
-}
-
-function renderLobbyMascots() {
-  document.getElementById('lobby-mascots').innerHTML = MASCOTS.map(m => `
-    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
-      <div class="px-2.5 py-1.5 rounded-xl bg-gradient-to-br ${m.color} text-lg font-black shadow">${m.bodyIcon}</div>
-      <div>
-        <div class="text-sm font-bold ${m.labelColor}">${m.name} <span class="text-[10px] text-slate-400">เลน ${m.startLane + 1}</span></div>
-        <div class="text-[11px] text-slate-400">เริ่มช่อง ${m.startPos}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderRaceTrack(state) {
-  const runners = Object.values(state.runners);
-  let html = '';
-  for (let laneIdx = 0; laneIdx < LANE_COUNT; laneIdx++) {
-    const inLane = runners.filter(r => !r.dq && r.laneIndex === laneIdx);
-    let cells = '';
-    for (let pos = 0; pos <= FINISH_LINE; pos++) {
-      const isStar = STAR_SPACES.includes(pos) && pos < FINISH_LINE;
-      const isFinish = pos === FINISH_LINE;
-      const here = inLane.filter(r => r.pos === pos);
-      const tokens = here.map(r => {
-        const m = MASCOTS.find(x => x.id === r.id);
-        return `<div class="mascot-body-token bg-gradient-to-br ${m.color} ${r.facing === -1 ? 'facing-back' : ''} ${r.fallen ? 'is-fallen' : ''}">
-          <span class="mascot-body-figure">${m.bodyIcon}</span>
-          <span class="mascot-dir-tag">${r.fallen ? '💥 ล้ม' : r.facing === 1 ? '▶ ขวา' : '◀ ซ้าย'}</span>
-        </div>`;
-      }).join('');
-      cells += `<div class="track-cell ${isStar ? 'star-cell' : ''} ${isFinish ? 'finish-cell' : ''} min-w-[66px] flex-1 flex-wrap gap-1">
-        <span class="absolute top-0.5 left-1.5 text-[10px] font-bold ${isStar ? 'text-yellow-300' : 'text-slate-500'}">${isFinish ? '🏁' : isStar ? `${pos}⭐` : pos}</span>
-        ${tokens}
-      </div>`;
+function syncModeButtons() {
+  const tSafe = document.getElementById('btn-tmode-safe');
+  const tRisk = document.getElementById('btn-tmode-risk');
+  const tDesc = document.getElementById('ticket-mode-desc');
+  if (tSafe && tRisk && tDesc) {
+    if (selectedTicketMode === 'safe') {
+      tSafe.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition';
+      tRisk.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+      tDesc.className = 'text-emerald-300 ml-1';
+      tDesc.textContent = 'Safe (จ่ายน้อยกว่า แต่ไม่ติดลบ)';
+    } else {
+      tRisk.className = 'px-3 py-1 rounded-md text-xs font-bold bg-rose-500 text-white transition';
+      tSafe.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+      tDesc.className = 'text-rose-300 ml-1';
+      tDesc.textContent = 'Risk (ได้เหรียญสูง แต่ที่ 3/4/DQ ติดลบ!)';
     }
-    html += `<div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5">
-      <div class="mb-2"><span class="text-xs font-black px-2 py-0.5 rounded bg-slate-800 text-amber-300">เลน ${laneIdx + 1}</span></div>
-      <div class="flex gap-1.5 min-w-[740px]">${cells}</div>
-    </div>`;
   }
-  document.getElementById('race-track-container').innerHTML = html;
-}
 
-function renderSpotlight(state) {
-  const card = state.lastDrawnCard;
-  const remaining = state.phase === 'RACING' ? state.raceDeck.length : state.visibleDeck.length;
-  document.getElementById('spotlight-deck-pill').textContent = `กองแข่ง: ${remaining} ใบ`;
-  const secretBadge = document.getElementById('spotlight-secret-badge');
-  if (card) {
-    const m = MASCOTS.find(x => x.id === card.mascotId);
-    document.getElementById('spotlight-emoji').textContent = m ? m.bodyIcon : '🌐';
-    document.getElementById('spotlight-title').textContent = card.title;
-    document.getElementById('spotlight-desc').textContent = card.desc;
-    secretBadge.classList.toggle('hidden', !card.isSecret);
-    if (card.isSecret) secretBadge.textContent = `🤫 การ์ดลับจาก ${card.insertedByName}`;
-  } else {
-    document.getElementById('spotlight-emoji').textContent = '🃏';
-    secretBadge.classList.add('hidden');
-    document.getElementById('spotlight-title').textContent = 'พร้อมออกสตาร์ท!';
-    document.getElementById('spotlight-desc').textContent = 'กด "เปิดการ์ดใบถัดไป" เพื่อดูการ์ดใบใหญ่ที่นี่';
+  const sbSafe = document.getElementById('btn-sbmode-safe');
+  const sbRisk = document.getElementById('btn-sbmode-risk');
+  const sbDesc = document.getElementById('sb-risk-desc');
+  if (sbSafe && sbRisk && sbDesc) {
+    if (selectedSideBetRiskMode === 'safe') {
+      sbSafe.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-slate-950 transition';
+      sbRisk.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+      sbDesc.className = 'text-emerald-300 ml-1';
+      sbDesc.textContent = 'Safe: ถูกได้ตามฝั่งที่เหลือ (ผิดได้ $0)';
+    } else {
+      sbRisk.className = 'px-3 py-1 rounded-md text-xs font-bold bg-rose-500 text-white transition';
+      sbSafe.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white transition';
+      sbDesc.className = 'text-rose-300 ml-1';
+      sbDesc.textContent = 'Risk: ถูกได้สูงตามฝั่งที่เหลือ (ผิด -$3!)';
+    }
   }
 }
 
-function renderWaitingRoom(state) {
-  const isHost = Boolean(currentUser && state.hostId === currentUser.uid);
-  document.getElementById('waiting-room-code').textContent = state.roomCode;
-  document.getElementById('waiting-player-count').textContent = `${state.players.length}/8 คน`;
-  document.getElementById('btn-add-online-bot').classList.toggle('hidden', !isHost);
-  document.getElementById('host-controls').classList.toggle('hidden', !isHost);
-  document.getElementById('non-host-msg').classList.toggle('hidden', isHost);
-  document.getElementById('waiting-players-list').innerHTML = state.players.map(p => `
-    <li class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm">
-      <span class="font-bold text-white">${p.name} ${p.id === state.hostId ? '👑' : ''} ${p.isBot ? '<span class="text-xs text-purple-300">(BOT)</span>' : ''}</span>
-      <span class="text-xs text-emerald-400">พร้อม</span>
-    </li>
-  `).join('');
-}
-
-function renderGame(state) {
-  const myId = getMyId();
-  const me = state.players.find(p => p.id === myId) || state.players[0];
-
-  document.getElementById('hud-race').textContent = state.raceNumber;
-  document.getElementById('hud-double-badge').classList.toggle('hidden', state.raceNumber !== 3);
-  document.getElementById('hud-visible-count').textContent = state.visibleDeck.length;
-  document.getElementById('hud-my-money').textContent = me?.money ?? 10;
-  document.getElementById('hud-deck-cycles').textContent = state.deckCycles || 0;
-  document.getElementById('hud-burned-count').textContent = state.burnedCount;
-  document.getElementById('hud-deck-count').textContent = state.phase === 'RACING' ? state.raceDeck.length : state.visibleDeck.length;
-  document.getElementById('hud-discard-count').textContent = (state.discardPile || []).length;
-
-  renderRaceTrack(state);
-  renderSpotlight(state);
-
-  const orderedIds = computeLiveStandings(state);
-  const medals = ['🥇 ที่ 1', '🥈 ที่ 2', '🥉 ที่ 3', '4️⃣ ที่ 4'];
-  document.getElementById('live-podium-grid').innerHTML = orderedIds.map((mid, idx) => {
-    const m = MASCOTS.find(x => x.id === mid);
-    const r = state.runners[mid];
-    return `<div class="p-3 rounded-xl border border-slate-800 bg-slate-950/80 flex items-center justify-between">
-      <div><div class="text-[11px] font-black text-amber-300">${medals[idx]}</div><div class="text-sm font-bold ${m.labelColor}">${m.emoji} ${m.name}</div></div>
-      <div class="text-xs text-slate-300">${r.dq ? '❌ DQ' : `ช่อง ${r.pos} • เลน ${r.laneIndex + 1}`}</div>
-    </div>`;
-  }).join('');
-
-  ['INSERT_HAND', 'PICK_TICKET', 'PICK_SIDEBET', 'RACING', 'RACE_RESULTS', 'GAME_OVER'].forEach(ph => {
-    const idMap = {
-      INSERT_HAND: 'panel-insert-hand',
-      PICK_TICKET: 'panel-pick-ticket',
-      PICK_SIDEBET: 'panel-pick-sidebet',
-      RACING: 'panel-racing',
-      RACE_RESULTS: 'panel-results',
-      GAME_OVER: 'panel-results'
-    };
-    document.getElementById(idMap[ph]).classList.toggle('hidden', state.phase !== ph);
-  });
-
-  if (state.phase === 'INSERT_HAND') {
-    document.getElementById('prep-visible-count').textContent = state.visibleDeck.length;
-    document.getElementById('visible-deck-list').innerHTML = state.visibleDeck.map(c => `
-      <div class="p-2.5 rounded-xl border border-slate-800 bg-slate-950 flex flex-col justify-between">
-        <div class="text-xs font-bold text-white leading-snug">${c.title}</div>
-        <div class="text-[10px] text-slate-400 mt-1 leading-snug">${c.desc || ''}</div>
-      </div>
-    `).join('');
-
-    document.getElementById('my-hand-cards').innerHTML = (me?.hand || []).map(c => `
-      <button data-card-id="${c.id}" class="hand-pick-btn text-left p-3 rounded-xl border ${me.insertedCard?.id === c.id ? 'border-purple-400 bg-purple-950/60' : 'border-slate-700 bg-slate-950'}">
-        <div class="text-sm font-bold text-white">${c.title}</div>
-        <div class="text-xs text-slate-400 mt-1">${c.desc}</div>
-      </button>
-    `).join('');
-
-    document.querySelectorAll('.hand-pick-btn').forEach(btn => btn.addEventListener('click', async () => {
-      if (me.insertedCard) return;
-      const chosen = me.hand.find(c => c.id === btn.dataset.cardId);
-      const players = state.players.map(p => p.id === myId ? { ...p, insertedCard: chosen } : p);
-      const next = { ...state, players };
-      if (next.players.every(p => p.insertedCard)) {
-        next.phase = 'PICK_TICKET';
-        next.turnIndex = 0;
-      }
-      await commitState(next);
-    }));
-  }
+// Inside renderGame(state):
+  syncModeButtons();
 
   if (state.phase === 'PICK_TICKET') {
     const isMyTurn = state.turnOrder[state.turnIndex] === myId;
     const multiplier = state.raceNumber === 3 ? 2 : 1;
     document.getElementById('ticket-turn-banner').textContent = isMyTurn ? '🔥 ตาของคุณเลือกตั๋ว!' : '⏳ รอผู้เล่นอื่น...';
-    document.getElementById('ticket-mode-desc').textContent = selectedTicketMode === 'safe'
-      ? 'Safe (จ่ายน้อยกว่า แต่ไม่ติดลบ)'
-      : 'Risk (ได้เหรียญสูง แต่ที่ 3/4/DQ ติดลบ!)';
 
     document.getElementById('betting-tickets-grid').innerHTML = state.tickets.map(t => {
       const m = MASCOTS.find(x => x.id === t.mascotId);
+      const picks = t.pickCount || 0;
       const safePays = t.safePayouts.map(v => `$${v * multiplier}`).join(' / ');
       const riskPays = t.riskPayouts.map(v => {
         const val = v * multiplier;
@@ -198,11 +64,11 @@ function renderGame(state) {
       }).join(' / ');
 
       return `
-        <button data-ticket-id="${t.id}" ${!isMyTurn || t.claimedBy ? 'disabled' : ''}
-          class="ticket-pick-btn p-3 rounded-xl border text-left space-y-2 ${t.claimedBy ? 'border-slate-800 opacity-50' : 'border-amber-500/60 bg-slate-950'}">
+        <button data-ticket-id="${t.id}" ${!isMyTurn ? 'disabled' : ''}
+          class="ticket-pick-btn p-3 rounded-xl border text-left space-y-2 ${isMyTurn ? 'border-amber-500/60 bg-slate-950 hover:border-amber-300 cursor-pointer' : 'border-slate-800 bg-slate-950/60 opacity-75'}">
           <div class="flex items-center justify-between">
-            <div class="text-sm font-bold ${m.labelColor}">${m.emoji} ${m.name} (ใบที่ ${t.copyNum})</div>
-            <span class="text-[11px] text-slate-300">${t.claimedBy ? 'ถูกเลือกแล้ว' : selectedTicketMode.toUpperCase()}</span>
+            <div class="text-sm font-bold ${m.labelColor}">${m.emoji} ${m.name}</div>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">เลือกแล้ว ${picks} คน</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5 text-[11px]">
             <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">
@@ -217,9 +83,15 @@ function renderGame(state) {
 
     document.querySelectorAll('.ticket-pick-btn').forEach(btn => btn.addEventListener('click', async () => {
       const t = state.tickets.find(x => x.id === btn.dataset.ticketId);
-      if (!t || t.claimedBy) return;
-      const tickets = state.tickets.map(x => x.id === t.id ? { ...x, claimedBy: myId, chosenSide: selectedTicketMode } : x);
-      const players = state.players.map(p => p.id === myId ? { ...p, ticket: { ticketId: t.id, mascotId: t.mascotId, mode: selectedTicketMode } } : p);
+      if (!t || !isMyTurn) return;
+      const payoutSnapshot = { safePayouts: [...t.safePayouts], riskPayouts: [...t.riskPayouts] };
+      const tickets = state.tickets.map(x => {
+        if (x.id !== t.id) return x;
+        const updated = { ...x, claimedByIds: [...(x.claimedByIds || []), myId], pickCount: (x.pickCount || 0) + 1 };
+        applyTicketDecay(updated);
+        return updated;
+      });
+      const players = state.players.map(p => p.id === myId ? { ...p, ticket: { ticketId: t.id, mascotId: t.mascotId, mode: selectedTicketMode, payoutSnapshot } } : p);
       const nextIdx = state.turnIndex + 1;
       const next = { ...state, tickets, players, turnIndex: nextIdx };
       if (nextIdx >= state.turnOrder.length) {
@@ -232,21 +104,38 @@ function renderGame(state) {
 
   if (state.phase === 'PICK_SIDEBET') {
     const isMyTurn = state.reverseTurnOrder[state.turnIndex] === myId;
+    const multiplier = state.raceNumber === 3 ? 2 : 1;
+    const sb = state.activeSideBet;
+    const yesSnap = getSideBetRewards(sb, 'YES', selectedSideBetRiskMode);
+    const noSnap = getSideBetRewards(sb, 'NO', selectedSideBetRiskMode);
+    const yesRewardText = `+$${yesSnap.winYes * multiplier}`;
+    const noRewardText = `+$${noSnap.winNo * multiplier}`;
+
     document.getElementById('sidebet-turn-banner').textContent = isMyTurn ? '🔥 ตาของคุณทาย YES/NO!' : '⏳ รอผู้เล่นอื่น...';
     document.getElementById('active-side-bet-box').innerHTML = `
       <div class="p-4 rounded-xl border border-sky-500/40 bg-slate-950 flex flex-wrap items-center justify-between gap-3">
-        <div><div class="text-base font-black text-white">${state.activeSideBet.title}</div><div class="text-xs text-slate-400">${state.activeSideBet.desc}</div></div>
+        <div>
+          <div class="text-base font-black text-white">${sb.title}</div>
+          <div class="text-xs text-slate-400">${sb.desc}</div>
+          <div class="text-[11px] text-amber-300 mt-1">เลือกแล้ว: YES ${sb.yesPicks || 0} คน • NO ${sb.noPicks || 0} คน</div>
+        </div>
         <div class="flex gap-2">
-          <button id="btn-yn-yes" ${isMyTurn ? '' : 'disabled'} class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">✅ YES</button>
-          <button id="btn-yn-no" ${isMyTurn ? '' : 'disabled'} class="px-4 py-2 rounded-xl bg-rose-500 text-white font-black text-xs">❌ NO</button>
+          <button id="btn-yn-yes" ${isMyTurn ? '' : 'disabled'} class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">✅ YES (${yesRewardText})</button>
+          <button id="btn-yn-no" ${isMyTurn ? '' : 'disabled'} class="px-4 py-2 rounded-xl bg-rose-500 text-white font-black text-xs cursor-pointer">❌ NO (${noRewardText})</button>
         </div>
       </div>`;
 
     ['YES', 'NO'].forEach(yn => {
       document.getElementById(`btn-yn-${yn.toLowerCase()}`)?.addEventListener('click', async () => {
-        const players = state.players.map(p => p.id === myId ? { ...p, sideBet: { sideBetId: state.activeSideBet.id, chosenYN: yn, mode: selectedSideBetRiskMode } } : p);
+        const rewardSnapshot = getSideBetRewards(sb, yn, selectedSideBetRiskMode);
+        const updatedSideBet = {
+          ...sb,
+          yesPicks: (sb.yesPicks || 0) + (yn === 'YES' ? 1 : 0),
+          noPicks: (sb.noPicks || 0) + (yn === 'NO' ? 1 : 0)
+        };
+        const players = state.players.map(p => p.id === myId ? { ...p, sideBet: { sideBetId: sb.id, chosenYN: yn, mode: selectedSideBetRiskMode, rewardSnapshot } } : p);
         const nextIdx = state.turnIndex + 1;
-        const next = { ...state, players, turnIndex: nextIdx };
+        const next = { ...state, activeSideBet: updatedSideBet, players, turnIndex: nextIdx };
         if (nextIdx >= state.reverseTurnOrder.length) {
           buildRaceDeckFromRevealedAndSecret(next, next.raceLogs);
           next.phase = 'RACING';
@@ -256,134 +145,33 @@ function renderGame(state) {
     });
   }
 
-  if (state.phase === 'RACING') {
-    document.getElementById('race-log-feed').innerHTML = [...state.raceLogs].reverse().map((l, i) => `
-      <div class="${i === 0 ? 'text-amber-300 font-semibold' : 'text-slate-400'} border-b border-slate-800/60 pb-1">${l}</div>
-    `).join('');
-  }
-
   if (state.phase === 'RACE_RESULTS' || state.phase === 'GAME_OVER') {
-    document.getElementById('result-title').textContent = state.phase === 'GAME_OVER' ? '🏆 จบการแข่งขันทั้ง 3 รอบ!' : `สรุปรอบที่ ${state.raceNumber} / 3`;
-    document.getElementById('payout-breakdown').innerHTML = (state.lastPayouts || []).map(p => `
-      <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between">
-        <span><b>${p.playerName}</b> • ${p.details.join(' | ')}</span>
-        <span class="font-black text-amber-300">รวม $${p.newTotal}</span>
-      </div>
-    `).join('');
-  }
-
-  document.getElementById('players-scoreboard').innerHTML = [...state.players].sort((a, b) => b.money - a.money).map((p, i) => `
-    <div class="p-3 rounded-xl border border-slate-800 bg-slate-950 flex justify-between items-center">
-      <div><span class="text-xs text-slate-500">#${i + 1}</span> <strong class="text-sm text-white">${p.name}</strong></div>
-      <span class="font-black text-amber-300">$${p.money}</span>
-    </div>
-  `).join('');
-}
-
-// Wire UI events
-renderLobbyMascots();
-initAuth(
-  user => {
-    currentUser = user;
-    const el = document.getElementById('firebase-status');
-    el.textContent = '🟢 เชื่อมต่อ Firebase พร้อมเล่น';
-    el.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/60';
-  },
-  err => {
-    console.error('Firebase auth error:', err);
-    const code = err?.code ? ` (${err.code})` : '';
-    const el = document.getElementById('firebase-status');
-    el.textContent = `⚠️ Firebase${code} — เล่นโหมดบอทได้`;
-    el.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-700/60';
-  }
-);
-
-document.getElementById('btn-start-local').addEventListener('click', () => {
-  stopAutoRace();
-  gameMode = 'local';
-  const botCount = parseInt(document.getElementById('select-bot-count').value, 10);
-  const players = [{ id: 'human_1', name: getPlayerName(), isBot: false, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null }];
-  for (let i = 0; i < botCount; i++) players.push({ id: `bot_${i + 1}`, name: BOT_NAMES[i], isBot: true, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null });
-  localState = stepBotTurnsInSnapshot(setupNewRace({ roomCode: 'LOCAL', hostId: 'human_1', players }, 1)).state;
-  showView('game');
-  renderGame(localState);
-});
-
-document.getElementById('btn-create-room').addEventListener('click', async () => {
-  if (!currentUser) return alert('รอเชื่อมต่อ Firebase สักครู่ครับ');
-  stopAutoRace();
-  gameMode = 'online';
-  roomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
-  await createRoomDoc(roomCode, currentUser.uid, getPlayerName());
-  unsubscribeRoom = subscribeRoom(roomCode, async state => {
-    localState = state;
-    if (state.phase === 'WAITING') { showView('waiting'); renderWaitingRoom(state); }
-    else {
-      showView('game'); renderGame(state);
-      if (state.hostId === currentUser.uid && !hostBotBusy) {
-        const { state: next, changed } = stepBotTurnsInSnapshot(state);
-        if (changed) { hostBotBusy = true; await updateRoomState(roomCode, next); hostBotBusy = false; }
-      }
+    const isGameOver = state.phase === 'GAME_OVER';
+    document.getElementById('result-emoji').textContent = isGameOver ? '👑' : '🏁';
+    document.getElementById('result-title').textContent = isGameOver ? '🏆 จบการแข่งขันทั้ง 3 รอบ!' : `สรุปรอบที่ ${state.raceNumber} / 3`;
+    if (isGameOver) {
+      const champion = [...state.players].sort((a, b) => b.money - a.money)[0];
+      document.getElementById('result-subtitle').textContent = `ผู้ชนะเลิศคือ ${champion.name} ด้วยเหรียญรวม $${champion.money}!`;
+    } else {
+      document.getElementById('result-subtitle').textContent = 'กดปุ่มด้านล่างเพื่อไปต่อรอบถัดไป';
     }
-  });
-});
+    document.getElementById('podium-list').innerHTML = (state.podium || []).map((mid, idx) => {
+      const m = MASCOTS.find(x => x.id === mid);
+      const r = state.runners[mid];
+      return `<div class="p-3 rounded-xl border border-slate-800 bg-slate-950 text-center">
+        <div class="text-xl font-black mb-1">${m.bodyIcon}</div>
+        <div class="text-xs font-bold ${m.labelColor}">${m.name}</div>
+        <div class="text-xs font-black mt-1 text-amber-300">${r?.dq ? '❌ DQ' : `🏅 ที่ ${idx + 1}`}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('payout-breakdown').innerHTML = (state.lastPayouts || []).map(p => `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between"><span><b>${p.playerName}</b> • ${p.details.join(' | ')}</span><span class="font-black text-amber-300">รวม $${p.newTotal}</span></div>`).join('');
+    document.getElementById('btn-next-race').textContent = isGameOver
+      ? '🔄 เริ่มทัวร์นาเมนต์ใหม่ (3 รอบ)'
+      : `➡️ ไปต่อรอบที่ ${state.raceNumber + 1} ${state.raceNumber + 1 === 3 ? '(รอบสุดท้าย คูณ 2X!)' : ''}`;
+  }
 
-document.getElementById('btn-join-room').addEventListener('click', async () => {
-  if (!currentUser) return alert('รอเชื่อมต่อ Firebase สักครู่ครับ');
-  const code = document.getElementById('input-room-code').value.trim().toUpperCase();
-  if (!code) return;
-  const res = await joinRoomDoc(code, currentUser.uid, getPlayerName());
-  if (!res.ok) return alert(res.error);
-  gameMode = 'online';
-  roomCode = code;
-  unsubscribeRoom = subscribeRoom(roomCode, state => {
-    localState = state;
-    if (state.phase === 'WAITING') { showView('waiting'); renderWaitingRoom(state); }
-    else { showView('game'); renderGame(state); }
-  });
-});
-
-document.getElementById('btn-add-online-bot').addEventListener('click', async () => {
-  if (!localState || localState.players.length >= 8) return;
-  const botIdx = localState.players.filter(p => p.isBot).length;
-  const players = [...localState.players, { id: `bot_${Date.now()}`, name: BOT_NAMES[botIdx % BOT_NAMES.length], isBot: true, money: 10, ticket: null, sideBet: null, hand: [], insertedCard: null }];
-  await updateRoomState(roomCode, { ...localState, players });
-});
-
-document.getElementById('btn-start-online').addEventListener('click', async () => {
-  if (!localState || localState.players.length < 3) return alert('ต้องมีอย่างน้อย 3 คน (เพิ่มบอท AI ได้)');
-  const next = stepBotTurnsInSnapshot(setupNewRace(localState, 1)).state;
-  await updateRoomState(roomCode, next);
-});
-
-document.getElementById('btn-draw-card').addEventListener('click', async () => {
-  if (!localState || localState.phase !== 'RACING') return;
-  const actor = localState.players.find(p => p.id === getMyId())?.name || 'ผู้เล่น';
-  await commitState(applyDrawCardStep(localState, actor));
-});
-
-document.getElementById('btn-auto-race').addEventListener('click', () => {
-  if (autoRaceTimer) return stopAutoRace();
-  document.getElementById('btn-auto-race').textContent = '⏸️ หยุดอัตโนมัติ';
-  autoRaceTimer = setInterval(async () => {
-    if (!localState || localState.phase !== 'RACING') return stopAutoRace();
-    await commitState(applyDrawCardStep(localState, 'AUTO'));
-  }, 850);
-});
-
-document.getElementById('btn-next-race').addEventListener('click', async () => {
-  if (!localState) return;
-  const nextRace = localState.raceNumber >= 3 ? 1 : localState.raceNumber + 1;
-  const players = localState.raceNumber >= 3 ? localState.players.map(p => ({ ...p, money: 10 })) : localState.players;
-  await commitState(setupNewRace({ ...localState, players }, nextRace));
-});
-
-document.getElementById('btn-tmode-safe').addEventListener('click', () => { selectedTicketMode = 'safe'; if (localState) renderGame(localState); });
-document.getElementById('btn-tmode-risk').addEventListener('click', () => { selectedTicketMode = 'risk'; if (localState) renderGame(localState); });
-document.getElementById('btn-sbmode-safe').addEventListener('click', () => { selectedSideBetRiskMode = 'safe'; if (localState) renderGame(localState); });
-document.getElementById('btn-sbmode-risk').addEventListener('click', () => { selectedSideBetRiskMode = 'risk'; if (localState) renderGame(localState); });
-document.getElementById('btn-copy-code').addEventListener('click', () => navigator.clipboard.writeText(roomCode));
-document.getElementById('btn-leave-room').addEventListener('click', () => { stopAutoRace(); unsubscribeRoom?.(); localState = null; showView('lobby'); });
-document.getElementById('btn-open-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.remove('hidden'));
-document.getElementById('btn-close-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.add('hidden'));
-document.getElementById('btn-accept-rules').addEventListener('click', () => document.getElementById('modal-rules').classList.add('hidden'));
+// Wire toggle buttons:
+document.getElementById('btn-tmode-safe').addEventListener('click', () => { selectedTicketMode = 'safe'; syncModeButtons(); if (localState) renderGame(localState); });
+document.getElementById('btn-tmode-risk').addEventListener('click', () => { selectedTicketMode = 'risk'; syncModeButtons(); if (localState) renderGame(localState); });
+document.getElementById('btn-sbmode-safe').addEventListener('click', () => { selectedSideBetRiskMode = 'safe'; syncModeButtons(); if (localState) renderGame(localState); });
+document.getElementById('btn-sbmode-risk').addEventListener('click', () => { selectedSideBetRiskMode = 'risk'; syncModeButtons(); if (localState) renderGame(localState); });
