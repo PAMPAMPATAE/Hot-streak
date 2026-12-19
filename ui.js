@@ -166,6 +166,11 @@ function showResultPopup(state) {
 
   const isGameOver = state.phase === 'GAME_OVER';
   const champion = [...state.players].sort((a, b) => b.money - a.money)[0];
+  const reasonText =
+    state.endReason === 'ALL_DQ' ? 'จบเพราะมาสคอตออกนอกสนามพร้อมกันหมด' :
+    state.endReason === 'LAST_STANDING' ? 'จบเพราะเหลือมาสคอตในสนามเพียง 1 ตัว' :
+    state.endReason === 'ALL_FALLEN' ? 'จบเพราะทุกตัวล้มครบ 3 รอบกอง' :
+    `ผล YES/NO: ${state.activeSideBet?.flippedToYes ? 'YES' : 'NO'}`;
 
   document.getElementById('popup-result-emoji').textContent = isGameOver ? '👑' : '🏁';
   document.getElementById('popup-result-title').textContent = isGameOver
@@ -173,7 +178,7 @@ function showResultPopup(state) {
     : `สรุปรอบที่ ${state.raceNumber} / 3`;
   document.getElementById('popup-result-subtitle').textContent = isGameOver
     ? `แชมป์คือ ${champion.name} ($${champion.money})`
-    : `ผล YES/NO: ${state.activeSideBet?.flippedToYes ? 'YES' : 'NO'}`;
+    : reasonText;
 
   document.getElementById('popup-podium-list').innerHTML = (state.podium || []).map((mid, idx) => {
     const m = MASCOTS.find(x => x.id === mid);
